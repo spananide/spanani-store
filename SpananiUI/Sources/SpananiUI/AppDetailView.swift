@@ -64,6 +64,21 @@ struct AppDetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Favourite")
 
+                    ShareLink(
+                        item: URL(string: "https://spananide.github.io/spanani-store/app/?id=\(app.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? app.id)")!,
+                        subject: Text(app.name),
+                        message: Text("\(app.name) in spanani Store")
+                    ) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.inkSoft)
+                            .frame(width: 44, height: 44)
+                            .background(Color.paperRaised)
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Share")
+
                     Spacer()
 
                     Button {

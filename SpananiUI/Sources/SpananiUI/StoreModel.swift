@@ -58,6 +58,7 @@ public final class StoreModel: ObservableObject {
     @Published public var lastError: String?
     @Published public var toast: InstalledItem?          // "<name> is ready" card
     @Published public var newInstalls: Set<String> = []  // ids of freshly installed apps not yet seen in My Apps
+    @Published public var openAppID: String? = nil       // set by the sidestore://app deep link
     private var toastToken = UUID()
     private var ipaKnownIDs: Set<String>?                // ids present before an .ipa install started
 

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>spanani Store</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16121d">
+  <meta property="og:title" content="spanani Store">
+  <meta property="og:description" content="Apps that aren't in the App Store, installed straight to your iPhone.">
+  <meta property="og:image" content="https://spananide.github.io/spanani-store/banner.png">
+  <meta property="og:image:width" content="1360">
+  <meta property="og:image:height" content="480">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --paper: #16121d;
+      --raised: #201a2a;
+      --sunk: #110e17;
+      --ink: #ece8f3;
+      --ink-soft: #a69fb4;
+      --brand: #9955e7;
+      --accent: #b892f2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brand-line {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+      padding-left: 4px;
+    }
+
+    .card {
+      background: var(--raised);
+      border: 1.5px solid var(--sunk);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, .35);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .icon-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 22.5%;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, .35);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--sunk);
+      margin-bottom: 18px;
+    }
+
+    .icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .icon-fallback {
+      width: 100%;
+      height: 100%;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      margin: 12px 0 0;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+
+    .description {
+      margin: 16px 0 0;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--sunk);
+      width: 100%;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      text-align: left;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      border: 1.5px solid var(--sunk);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--raised);
+      color: var(--ink);
+    }
+
+    .hint {
+      margin: 0;
+      padding: 0 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .skel {
+      background: rgba(166, 159, 180, 0.16);
+      border-radius: 10px;
+    }
+
+    .skel-icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+
+    .skel-title {
+      width: 190px;
+      max-width: 80%;
+      height: 32px;
+      margin-top: 2px;
+    }
+
+    .skel-sub {
+      width: 240px;
+      max-width: 90%;
+      height: 18px;
+      margin-top: 10px;
+    }
+
+    .skel-meta {
+      width: 210px;
+      max-width: 85%;
+      height: 15px;
+      margin-top: 12px;
+    }
+
+    .skel-desc {
+      width: 100%;
+      height: 48px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand-line">spanani Store</div>
+
+    <section class="card" aria-live="polite">
+      <div class="icon-box" id="icon-box">
+        <div class="skel skel-icon" id="icon-skel"></div>
+        <img class="icon-img hidden" id="app-icon" alt="">
+        <div class="icon-fallback hidden" id="icon-fallback" aria-hidden="true">s</div>
+      </div>
+
+      <div class="skel skel-title" id="title-skel"></div>
+      <h1 class="hidden" id="app-name"></h1>
+
+      <div class="skel skel-sub" id="sub-skel"></div>
+      <p class="subtitle hidden" id="app-subtitle"></p>
+
+      <div class="skel skel-meta" id="meta-skel"></div>
+      <p class="meta hidden" id="app-meta"></p>
+
+      <div class="skel skel-desc" id="desc-skel"></div>
+      <p class="description hidden" id="app-desc"></p>
+    </section>
+
+    <div class="actions">
+      <a class="btn btn-primary hidden" id="open-btn" href="sidestore://app">Open in spanani Store</a>
+      <a class="btn btn-secondary" href="https://github.com/spananide/spanani-installer/releases/latest">Get spanani Store</a>
+    </div>
+
+    <p class="hint">Already have the store? Tap Open. New here? Get the installer for Windows, then open this link again.</p>
+  </main>
+
+  <script>
+    (function () {
+      var SOURCE_URL = "https://raw.githubusercontent.com/spananide/spanani-store/develop/source/source.json";
+      var STORE_NAME = "spanani Store";
+      var STORE_DESC = "Apps that aren't in the App Store, installed straight to your iPhone.";
+
+      var params = new URLSearchParams(location.search);
+      var rawId = params.get("id");
+      var id = rawId ? rawId.trim() : "";
+
+      var iconSkel = document.getElementById("icon-skel");
+      var iconImg = document.getElementById("app-icon");
+      var iconFallback = document.getElementById("icon-fallback");
+      var titleSkel = document.getElementById("title-skel");
+      var nameEl = document.getElementById("app-name");
+      var subSkel = document.getElementById("sub-skel");
+      var subEl = document.getElementById("app-subtitle");
+      var metaSkel = document.getElementById("meta-skel");
+      var metaEl = document.getElementById("app-meta");
+      var descSkel = document.getElementById("desc-skel");
+      var descEl = document.getElementById("app-desc");
+      var openBtn = document.getElementById("open-btn");
+
+      function hideSkeletons() {
+        iconSkel.classList.add("hidden");
+        titleSkel.classList.add("hidden");
+        subSkel.classList.add("hidden");
+        metaSkel.classList.add("hidden");
+        descSkel.classList.add("hidden");
+      }
+
+      function showBrandIcon() {
+        iconImg.classList.add("hidden");
+        iconFallback.classList.remove("hidden");
+      }
+
+      function showFallback() {
+        hideSkeletons();
+        showBrandIcon();
+        document.title = STORE_NAME;
+        nameEl.textContent = STORE_NAME;
+        nameEl.classList.remove("hidden");
+        subEl.textContent = STORE_DESC;
+        subEl.classList.remove("hidden");
+        metaEl.classList.add("hidden");
+        descEl.classList.add("hidden");
+      }
+
+      function formatSizeMB(rawSize) {
+        if (rawSize === null || rawSize === undefined || rawSize === "") {
+          return "";
+        }
+        var bytes = Number(rawSize);
+        if (!Number.isFinite(bytes) || bytes <= 0) {
+          return "";
+        }
+        return (bytes / 1000000).toFixed(1) + " MB";
+      }
+
+      function showApp(app) {
+        hideSkeletons();
+        var appName = app.name || STORE_NAME;
+        document.title = appName + " \u00b7 " + STORE_NAME;
+
+        nameEl.textContent = appName;
+        nameEl.classList.remove("hidden");
+
+        if (app.subtitle) {
+          subEl.textContent = app.subtitle;
+          subEl.classList.remove("hidden");
+        } else {
+          subEl.classList.add("hidden");
+        }
+
+        var version = app.version !== undefined && app.version !== null
+          ? app.version
+          : (app.versions && app.versions[0] ? app.versions[0].version : "");
+        var rawSize = app.size !== undefined && app.size !== null
+          ? app.size
+          : (app.versions && app.versions[0] ? app.versions[0].size : null);
+        var sizeText = formatSizeMB(rawSize);
+
+        var metaParts = [];
+        if (app.developerName) {
+          metaParts.push(app.developerName);
+        }
+        if (version) {
+          metaParts.push("v" + version);
+        }
+        if (sizeText) {
+          metaParts.push(sizeText);
+        }
+
+        if (metaParts.length > 0) {
+          metaEl.textContent = metaParts.join(" \u00b7 ");
+          metaEl.classList.remove("hidden");
+        } else {
+          metaEl.classList.add("hidden");
+        }
+
+        if (app.localizedDescription) {
+          descEl.textContent = app.localizedDescription;
+          descEl.classList.remove("hidden");
+        } else {
+          descEl.classList.add("hidden");
+        }
+
+        if (app.iconURL) {
+          iconImg.onerror = showBrandIcon;
+          iconImg.alt = appName;
+          iconImg.src = app.iconURL;
+          iconFallback.classList.add("hidden");
+          iconImg.classList.remove("hidden");
+        } else {
+          showBrandIcon();
+        }
+      }
+
+      if (!id) {
+        openBtn.classList.add("hidden");
+        showFallback();
+        return;
+      }
+
+      openBtn.href = "sidestore://app?id=" + encodeURIComponent(id);
+      openBtn.classList.remove("hidden");
+
+      fetch(SOURCE_URL, { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          return response.json();
+        })
+        .then(function (data) {
+          var apps = data && Array.isArray(data.apps) ? data.apps : [];
+          var app = apps.find(function (a) {
+            return a && a.bundleIdentifier === id;
+          });
+          if (app) {
+            showApp(app);
+          } else {
+            showFallback();
+          }
+        })
+        .catch(function () {
+          showFallback();
+        });
+    })();
+  </script>
+</body>
+</html>

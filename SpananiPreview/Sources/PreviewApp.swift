@@ -9,6 +9,9 @@ struct PreviewApp: App {
     private let initialSubmit: Bool
 
     init() {
+        // "-onboarding <page>" shows the onboarding; without it the screenshots skip it
+        UserDefaults.standard.set(UserDefaults.standard.object(forKey: "onboarding") == nil, forKey: "spanani.onboarded")
+
         let tab: Int
         if UserDefaults.standard.object(forKey: "tab") != nil {
             tab = UserDefaults.standard.integer(forKey: "tab")

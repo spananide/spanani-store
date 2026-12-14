@@ -3,6 +3,7 @@ import UIKit
 
 public struct SpananiRoot: View {
     @ObservedObject public var model: StoreModel
+    @AppStorage("spanani.onboarded") private var onboarded = false
     @State private var selectedTab: Int
     @State private var selectedAppForDetail: StoreItem?
     private let initialDetail: Int?
@@ -65,6 +66,14 @@ public struct SpananiRoot: View {
                model.apps.indices.contains(detail) {
                 selectedAppForDetail = model.apps[detail]
             }
+            openPendingApp()
+        }
+        .onChange(of: model.openAppID) { openPendingApp() }
+        .onChange(of: model.apps.count) { openPendingApp() }
+        .onChange(of: onboarded) { openPendingApp() }
+        .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
+            OnboardingView { onboarded = true }
+                .environmentObject(model)
         }
         .sheet(item: $selectedAppForDetail) { app in
             AppDetailView(app: app)
@@ -86,6 +95,15 @@ public struct SpananiRoot: View {
                 Text(error)
             }
         }
+    }
+
+    // Opens the app from a sidestore://app link once it is loaded and the onboarding is done.
+    private func openPendingApp() {
+        guard onboarded, let id = model.openAppID,
+              let app = model.apps.first(where: { $0.id == id }) else { return }
+        model.openAppID = nil
+        selectedTab = 0
+        selectedAppForDetail = app
     }
 
     // On the device the overlay can arrive without the top safe area (content under the Dynamic Island): add only what is missing.
