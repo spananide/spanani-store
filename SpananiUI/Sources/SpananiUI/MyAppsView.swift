@@ -12,6 +12,7 @@ struct MyAppsView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
                 headerSection
@@ -30,10 +31,19 @@ struct MyAppsView: View {
                     }
 
                     installedSection
+                        .id("installed")
                 }
             }
             .padding(.top, 16)
             .padding(.bottom, 140)
+        }
+        .onAppear {
+            // launch argument "-scroll installed" lets CI screenshots show the list
+            guard UserDefaults.standard.string(forKey: "scroll") == "installed" else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                proxy.scrollTo("installed", anchor: .top)
+            }
+        }
         }
         .refreshable {
             await model.reloadSources()
