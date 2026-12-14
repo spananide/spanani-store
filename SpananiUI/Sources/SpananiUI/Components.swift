@@ -263,24 +263,32 @@ struct InstallButton: View {
 
     private func installingView(progress: Double) -> some View {
         HStack(spacing: 6) {
-            ZStack {
-                Circle()
-                    .stroke(Color.brand.opacity(0.25), lineWidth: 2.5)
-                Circle()
-                    .trim(from: 0, to: CGFloat(min(max(progress, 0.05), 1.0)))
-                    .stroke(Color.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.35), value: progress)
-                RoundedRectangle(cornerRadius: 1.5)
-                    .fill(Color.brand)
-                    .frame(width: 5, height: 5)
-            }
-            .frame(width: 18, height: 18)
+            if progress >= 0.99 {
+                SpinnerRing()
 
-            Text("\(Int(progress * 100)) %")
-                .font(.brand(max(11, fontSize - 2), .semibold))
-                .foregroundColor(.brand)
-                .contentTransition(.numericText())
+                Text("Installing")
+                    .font(.brand(max(11, fontSize - 2), .semibold))
+                    .foregroundColor(.brand)
+            } else {
+                ZStack {
+                    Circle()
+                        .stroke(Color.brand.opacity(0.25), lineWidth: 2.5)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(min(max(progress, 0.05), 1.0)))
+                        .stroke(Color.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeOut(duration: 0.35), value: progress)
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Color.brand)
+                        .frame(width: 5, height: 5)
+                }
+                .frame(width: 18, height: 18)
+
+                Text("\(Int(progress * 100)) %")
+                    .font(.brand(max(11, fontSize - 2), .semibold))
+                    .foregroundColor(.brand)
+                    .contentTransition(.numericText())
+            }
         }
         .padding(.horizontal, 14)
         .frame(minHeight: minHeight)
@@ -290,6 +298,24 @@ struct InstallButton: View {
             Capsule()
                 .stroke(Color.brand.opacity(0.35), lineWidth: 1)
         )
+    }
+}
+
+private struct SpinnerRing: View {
+    @State private var spin = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.brand.opacity(0.25), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: 0.28)
+                .stroke(Color.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(spin ? 360 : 0))
+                .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: spin)
+                .onAppear { spin = true }
+        }
+        .frame(width: 18, height: 18)
     }
 }
 
@@ -437,6 +463,7 @@ public struct SegmentSwitch: View {
 // MARK: - SpananiTabBar
 
 struct SpananiTabBar: View {
+    @EnvironmentObject private var model: StoreModel
     @Binding var selection: Int
     @Namespace private var tabNamespace
 
@@ -493,6 +520,12 @@ struct SpananiTabBar: View {
                     Image(systemName: tab.symbol)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(isSelected ? .white : .inkSoft)
+                        .overlay(alignment: .topTrailing) {
+                            if index == 1 && !model.newInstalls.isEmpty && selection != 1 {
+                                NewBadge(count: model.newInstalls.count)
+                                    .offset(x: 9, y: -8)
+                            }
+                        }
                 }
 
                 if isSelected {
@@ -514,5 +547,34 @@ struct SpananiTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
+    }
+}
+
+private struct NewBadge: View {
+    let count: Int
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.brand, lineWidth: 2)
+                .frame(width: 17, height: 17)
+                .scaleEffect(pulse ? 1.9 : 1)
+                .opacity(pulse ? 0 : 0.8)
+                .animation(.linear(duration: 1.2).repeatForever(autoreverses: false), value: pulse)
+
+            Text("\(count)")
+                .font(.brand(11, .semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, count > 9 ? 4 : 0)
+                .frame(minWidth: 17, minHeight: 17)
+                .background(Color.brand)
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule()
+                        .stroke(Color.paperRaised, lineWidth: 1.5)
+                )
+        }
+        .onAppear { pulse = true }
     }
 }

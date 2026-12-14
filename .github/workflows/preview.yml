@@ -59,6 +59,8 @@ jobs:
           shot shot-shelf-new.png -tab 0 -scroll new
           shot shot-shelf-games.png -tab 0 -scroll Games
           shot shot-shelf-browse.png -tab 0 -scroll browse
+          shot shot-installed-toast.png -tab 0 -justInstalled 1
+          shot shot-myapps-new.png -tab 1 -justInstalled 1
 
       - name: Upload Screenshots
         uses: actions/upload-artifact@v4

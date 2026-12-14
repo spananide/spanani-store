@@ -212,15 +212,27 @@ struct DiscoverView: View {
 
     private func ipaProgressBanner(progress: Double) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Installing \(model.ipaName ?? "IPA") · \(Int(progress * 100)) %")
-                    .font(.brand(14, .semibold))
-                    .foregroundColor(.brand)
-                Spacer()
-            }
+            if progress >= 0.99 {
+                HStack {
+                    Text("Installing \(model.ipaName ?? "IPA")…")
+                        .font(.brand(14, .semibold))
+                        .foregroundColor(.brand)
+                    Spacer()
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .brand))
+                        .scaleEffect(0.8)
+                }
+            } else {
+                HStack {
+                    Text("Installing \(model.ipaName ?? "IPA") · \(Int(progress * 100)) %")
+                        .font(.brand(14, .semibold))
+                        .foregroundColor(.brand)
+                    Spacer()
+                }
 
-            ProgressView(value: progress)
-                .progressViewStyle(LinearProgressViewStyle(tint: .brand))
+                ProgressView(value: progress)
+                    .progressViewStyle(LinearProgressViewStyle(tint: .brand))
+            }
         }
         .padding(14)
         .background(Color.paperRaised)

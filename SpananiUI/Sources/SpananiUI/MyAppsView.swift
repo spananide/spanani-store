@@ -39,6 +39,9 @@ struct MyAppsView: View {
             await model.reloadSources()
         }
         .background(Color.paper)
+        .onDisappear {
+            model.newInstalls.removeAll()
+        }
         .sheet(item: $internalSelectedApp) { app in
             AppDetailView(app: app)
                 .environmentObject(model)
@@ -127,12 +130,14 @@ struct MyAppsView: View {
     // MARK: - Installed Section
 
     private var installedSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let fresh = model.installed.filter { model.newInstalls.contains($0.id) }
+        let rest = model.installed.filter { !model.newInstalls.contains($0.id) }
+        return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Installed", count: model.installed.count)
                 .padding(.horizontal, 20)
 
             VStack(spacing: 0) {
-                ForEach(model.installed) { item in
+                ForEach(fresh + rest) { item in
                     InstalledAppRowView(item: item)
                 }
             }
@@ -411,6 +416,16 @@ private struct InstalledAppRowView: View {
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Color.paperSunk)
+                                .clipShape(Capsule())
+                        }
+
+                        if model.newInstalls.contains(item.id) {
+                            Text("NEW")
+                                .font(.brand(10, .semibold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.brand)
                                 .clipShape(Capsule())
                         }
                     }

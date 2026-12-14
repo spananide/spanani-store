@@ -40,6 +40,23 @@ public struct SpananiRoot: View {
                 Spacer()
                 SpananiTabBar(selection: $selectedTab)
             }
+
+            GeometryReader { geo in
+                VStack {
+                    if let toast = model.toast {
+                        InstallToastCard(item: toast) {
+                            model.dismissToast()
+                            selectedTab = 1
+                        } onDismiss: { model.dismissToast() }
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 16)
+                .padding(.top, 8 + missingTopInset(geo.safeAreaInsets.top))
+                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: model.toast?.id)
+            }
         }
         .environmentObject(model)
         .onAppear {
@@ -109,5 +126,63 @@ public struct SpananiRoot: View {
                 }
             )
         }
+    }
+}
+
+private struct InstallToastCard: View {
+    let item: InstalledItem
+    let onView: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AppIconView(
+                tint: item.tint,
+                symbol: item.symbol,
+                iconURL: item.iconURL,
+                size: 44
+            )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(item.name) is ready")
+                    .font(.brand(16, .semibold))
+                    .foregroundColor(.ink)
+                    .lineLimit(1)
+
+                Text("Installed on your iPhone")
+                    .font(.system(size: 13))
+                    .foregroundColor(.inkSoft)
+            }
+
+            Spacer(minLength: 8)
+
+            SwiftUI.Button(action: onView) {
+                Text("View")
+                    .font(.brand(15, .semibold))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 34)
+                    .background(Color.brand)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(14)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.black.opacity(0.35))
+                    .offset(x: 4, y: 4)
+
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.paperRaised)
+            }
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.paperSunk, lineWidth: 1.5)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onDismiss)
     }
 }

@@ -9,16 +9,13 @@ struct PreviewApp: App {
     private let initialSubmit: Bool
 
     init() {
-        let store = MainActor.assumeIsolated {
-            DemoData.makeModel()
-        }
-        _model = StateObject(wrappedValue: store)
-
+        let tab: Int
         if UserDefaults.standard.object(forKey: "tab") != nil {
-            initialTab = UserDefaults.standard.integer(forKey: "tab")
+            tab = UserDefaults.standard.integer(forKey: "tab")
         } else {
-            initialTab = 0
+            tab = 0
         }
+        initialTab = tab
 
         if UserDefaults.standard.object(forKey: "detail") != nil {
             initialDetail = UserDefaults.standard.integer(forKey: "detail")
@@ -27,6 +24,19 @@ struct PreviewApp: App {
         }
 
         initialSubmit = UserDefaults.standard.bool(forKey: "submit")
+
+        let store = MainActor.assumeIsolated { () -> StoreModel in
+            let model = DemoData.makeModel()
+            if UserDefaults.standard.bool(forKey: "justInstalled"),
+               let item = model.installed.last {
+                model.newInstalls = [item.id]
+                if tab != 1 {
+                    model.toast = item
+                }
+            }
+            return model
+        }
+        _model = StateObject(wrappedValue: store)
     }
 
     var body: some Scene {

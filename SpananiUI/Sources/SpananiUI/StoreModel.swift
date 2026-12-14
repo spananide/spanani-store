@@ -43,7 +43,7 @@ public enum SubmitState: Equatable {
 @MainActor
 public final class StoreModel: ObservableObject {
     @Published public var apps: [StoreItem]
-    @Published public var installed: [InstalledItem]
+    @Published public var installed: [InstalledItem] { didSet { catchIPAInstall() } }
     @Published public var sources: [SourceItem]
     @Published public var changes: [ChangeItem]
     @Published public var favorites: Set<String>
@@ -56,6 +56,10 @@ public final class StoreModel: ObservableObject {
     @Published public var ipaName: String?
     @Published public var activeLimit: Int
     @Published public var lastError: String?
+    @Published public var toast: InstalledItem?          // "<name> is ready" card
+    @Published public var newInstalls: Set<String> = []  // ids of freshly installed apps not yet seen in My Apps
+    private var toastToken = UUID()
+    private var ipaKnownIDs: Set<String>?                // ids present before an .ipa install started
 
     /// Shows an error alert, except for cancellations (the user stopped something on purpose).
     public func report(_ error: Error) {
@@ -100,6 +104,7 @@ public final class StoreModel: ObservableObject {
         self.ipaName = nil
         self.activeLimit = activeLimit
         self.lastError = nil
+        self.toast = nil
         self.submitState = .idle
         self.actions = actions
         self.autoRefreshEnabled = autoRefreshEnabled
@@ -199,7 +204,31 @@ public final class StoreModel: ObservableObject {
         }
     }
 
+    /// Shows the "ready" card; `isNew` also marks the app for the My Apps badge and NEW pill.
+    public func announceInstall(_ item: InstalledItem, isNew: Bool) {
+        if isNew { newInstalls.insert(item.id) }
+        let token = UUID()
+        toastToken = token
+        toast = item
+        Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if self.toastToken == token { self.toast = nil }
+        }
+    }
+
+    public func dismissToast() {
+        toast = nil
+    }
+
+    private func catchIPAInstall() {
+        guard let known = ipaKnownIDs,
+              let fresh = installed.first(where: { !known.contains($0.id) }) else { return }
+        ipaKnownIDs = nil
+        announceInstall(fresh, isNew: true)
+    }
+
     public func installIPA(_ url: URL) {
+        ipaKnownIDs = Set(installed.map(\.id))
         ipaName = url.lastPathComponent
         ipaProgress = 0
         Haptics.impact(.medium)
@@ -211,15 +240,39 @@ public final class StoreModel: ObservableObject {
                             self?.ipaProgress = progress
                         }
                     }
+                    self.catchIPAInstall()
+                    if self.ipaKnownIDs != nil {
+                        Task {
+                            try? await Task.sleep(nanoseconds: 15_000_000_000)
+                            self.ipaKnownIDs = nil
+                        }
+                    }
                 } else {
                     let steps = 10
                     for step in 1...steps {
                         try? await Task.sleep(nanoseconds: 200_000_000)
                         self.ipaProgress = Double(step) / Double(steps)
                     }
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    let name = url.deletingPathExtension().lastPathComponent
+                    let demoItem = InstalledItem(
+                        id: "ipa." + name,
+                        name: name,
+                        versionString: "1.0",
+                        tint: .brand,
+                        symbol: "shippingbox.fill",
+                        iconURL: nil,
+                        expiresAt: Date().addingTimeInterval(7 * 24 * 3600),
+                        isActive: true,
+                        hasUpdate: false,
+                        latestVersion: nil
+                    )
+                    self.installed.append(demoItem)
+                    self.ipaKnownIDs = nil
                 }
                 Haptics.notify(.success)
             } catch {
+                self.ipaKnownIDs = nil
                 self.report(error)
                 Haptics.notify(.error)
             }
@@ -255,6 +308,7 @@ public final class StoreModel: ObservableObject {
                         self.installed[idx].versionString = app.versionString
                         self.installed[idx].hasUpdate = false
                         self.installed[idx].expiresAt = Date().addingTimeInterval(7 * 24 * 3600)
+                        self.announceInstall(self.installed[idx], isNew: false)
                     } else {
                         let newItem = InstalledItem(
                             id: app.id,
@@ -269,6 +323,7 @@ public final class StoreModel: ObservableObject {
                             latestVersion: nil
                         )
                         self.installed.append(newItem)
+                        self.announceInstall(newItem, isNew: true)
                     }
                     Haptics.notify(.success)
                 } catch let error where Self.isCancellation(error) {
@@ -286,11 +341,13 @@ public final class StoreModel: ObservableObject {
                     let p = Double(step) / Double(steps)
                     self.installStates[app.id] = .installing(progress: p)
                 }
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
                 self.installStates.removeValue(forKey: app.id)
                 if let idx = self.installed.firstIndex(where: { $0.id == app.id }) {
                     self.installed[idx].versionString = app.versionString
                     self.installed[idx].hasUpdate = false
                     self.installed[idx].expiresAt = Date().addingTimeInterval(7 * 24 * 3600)
+                    self.announceInstall(self.installed[idx], isNew: false)
                 } else {
                     let newItem = InstalledItem(
                         id: app.id,
@@ -305,6 +362,7 @@ public final class StoreModel: ObservableObject {
                         latestVersion: nil
                     )
                     self.installed.append(newItem)
+                    self.announceInstall(newItem, isNew: true)
                 }
                 Haptics.notify(.success)
             }
