@@ -13,7 +13,10 @@ struct OnboardingView: View {
     }
 
     private var starterApps: [StoreItem] {
-        Array((model.featured + model.apps.filter { !$0.isFeatured }).prefix(3))
+        let pool = model.featured + model.apps.filter { !$0.isFeatured }
+        // apps the user doesn't have yet first
+        let notInstalled = pool.filter { model.state(for: $0) == .idle }
+        return Array((notInstalled + pool.filter { model.state(for: $0) != .idle }).prefix(3))
     }
 
     var body: some View {
