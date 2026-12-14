@@ -119,6 +119,8 @@ final class SpananiBridge: StoreActions {
             return app1.name.localizedCaseInsensitiveCompare(app2.name) == .orderedAscending
         }
 
+        let featuredIDs: [String] = sources.flatMap { ($0.featuredApps ?? []).map { $0.bundleIdentifier } }
+
         let defaultTint = UIColor(red: 0.6, green: 0.33, blue: 0.91, alpha: 1)
         let now = Date()
         let fourteenDaysAgo = now.addingTimeInterval(-14 * 24 * 3600)
@@ -126,7 +128,8 @@ final class SpananiBridge: StoreActions {
         let mappedApps: [StoreItem] = sortedApps.enumerated().map { index, app in
             let date = app.latestSupportedVersion?.date ?? app.versionDate
             let isCommunity = app.developerName.hasPrefix("Community")
-            let isFeatured = index < 4
+            let featuredRank = featuredIDs.firstIndex(of: app.bundleIdentifier)
+            let isFeatured = featuredRank != nil || index < 4
             let heroTagline: String
             if let date = date, date >= fourteenDaysAgo {
                 heroTagline = "NEW"
@@ -158,7 +161,8 @@ final class SpananiBridge: StoreActions {
                 isFeatured: isFeatured,
                 heroTagline: heroTagline,
                 isCommunity: isCommunity,
-                date: date
+                date: date,
+                featuredRank: featuredRank
             )
         }
 

@@ -33,6 +33,10 @@ struct PreviewApp: App {
             if UserDefaults.standard.bool(forKey: "lc") {
                 model.isLiveContainer = true
             }
+            if UserDefaults.standard.object(forKey: "expires") != nil {
+                model.isLiveContainer = true
+                model.storeExpiresAt = Date().addingTimeInterval(TimeInterval(UserDefaults.standard.integer(forKey: "expires")) * 3600)
+            }
             if UserDefaults.standard.bool(forKey: "justInstalled"),
                let item = model.installed.last {
                 model.newInstalls = [item.id]
