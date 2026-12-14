@@ -20,7 +20,9 @@ struct MyAppsView: View {
                 if model.installed.isEmpty {
                     emptyStateView
                 } else {
-                    CountdownHeroView()
+                    if !model.isLiveContainer {
+                        CountdownHeroView()
+                    }
 
                     if !model.favoriteApps.isEmpty {
                         favoritesSection
@@ -92,7 +94,7 @@ struct MyAppsView: View {
                             }
                         } label: {
                             VStack(spacing: 8) {
-                                AppIconView(
+                                SpAppIconView(
                                     tint: app.tint,
                                     symbol: app.symbol,
                                     iconURL: app.iconURL,
@@ -168,7 +170,9 @@ struct MyAppsView: View {
                 .font(.brand(24, .extrabold))
                 .foregroundColor(.ink)
 
-            Text("Get an app from Discover and it shows up here with a countdown.")
+            Text(model.isLiveContainer
+                 ? "Get an app from Discover and it shows up here."
+                 : "Get an app from Discover and it shows up here with a countdown.")
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
                 .multilineTextAlignment(.center)
@@ -340,10 +344,11 @@ private struct UpdateAppRowView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                AppIconView(
+                SpAppIconView(
                     tint: item.tint,
                     symbol: item.symbol,
                     iconURL: item.iconURL,
+                    image: item.iconImage,
                     size: 50
                 )
 
@@ -406,10 +411,11 @@ private struct InstalledAppRowView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                AppIconView(
+                SpAppIconView(
                     tint: item.tint,
                     symbol: item.symbol,
                     iconURL: item.iconURL,
+                    image: item.iconImage,
                     size: 56
                 )
 
@@ -419,7 +425,7 @@ private struct InstalledAppRowView: View {
                             .font(.brand(17, .semibold))
                             .foregroundColor(.ink)
 
-                        if !item.isActive {
+                        if !model.isLiveContainer && !item.isActive {
                             Text("Inactive")
                                 .font(.brand(10, .semibold))
                                 .foregroundColor(.inkFaint)
@@ -440,56 +446,50 @@ private struct InstalledAppRowView: View {
                         }
                     }
 
-                    Text(rowExpiryLabel)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(rowUrgencyColor)
+                    if !model.isLiveContainer {
+                        Text(rowExpiryLabel)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(rowUrgencyColor)
 
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(Color.paperSunk)
-                            .frame(width: 130, height: 4)
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(Color.paperSunk)
+                                .frame(width: 130, height: 4)
 
-                        Capsule()
-                            .fill(rowUrgencyColor)
-                            .frame(width: max(6, 130 * progressRatio), height: 4)
+                            Capsule()
+                                .fill(rowUrgencyColor)
+                                .frame(width: max(6, 130 * progressRatio), height: 4)
+                        }
                     }
 
                     Text("Version \(item.versionString)")
-                        .font(.system(size: 12))
+                        .font(model.isLiveContainer ? .system(size: 13, weight: .medium) : .system(size: 12))
                         .foregroundColor(.inkFaint)
                 }
 
                 Spacer()
 
-                Menu {
-                    Button {
-                        model.refresh(item)
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-
-                    Button {
+                if model.isLiveContainer {
+                    SwiftUI.Button {
                         model.open(item)
                     } label: {
-                        Label("Open", systemImage: "arrow.up.forward.app")
+                        Text("Open")
+                            .font(.brand(14, .semibold))
+                            .foregroundColor(.brand)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 32)
+                            .background(Color.brand.opacity(0.16))
+                            .clipShape(Capsule())
+                            .overlay(
+                                Capsule()
+                                    .stroke(Color.brand.opacity(0.25), lineWidth: 1)
+                            )
                     }
+                    .buttonStyle(.plain)
+                }
 
-                    Button {
-                        model.deactivate(item)
-                    } label: {
-                        Label(
-                            item.isActive ? "Deactivate" : "Activate",
-                            systemImage: item.isActive ? "pause.circle" : "play.circle"
-                        )
-                    }
-
-                    if canDelete {
-                        Button(role: .destructive) {
-                            confirmDelete = true
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                    }
+                Menu {
+                    rowMenuItems
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 16, weight: .bold))
@@ -501,34 +501,7 @@ private struct InstalledAppRowView: View {
             }
             .padding(.vertical, 12)
             .contextMenu {
-                Button {
-                    model.refresh(item)
-                } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                }
-
-                Button {
-                    model.open(item)
-                } label: {
-                    Label("Open", systemImage: "arrow.up.forward.app")
-                }
-
-                Button {
-                    model.deactivate(item)
-                } label: {
-                    Label(
-                        item.isActive ? "Deactivate" : "Activate",
-                        systemImage: item.isActive ? "pause.circle" : "play.circle"
-                    )
-                }
-
-                if canDelete {
-                    Button(role: .destructive) {
-                        confirmDelete = true
-                    } label: {
-                        Label("Delete", systemImage: "trash")
-                    }
-                }
+                rowMenuItems
             }
 
             Rectangle()
@@ -547,6 +520,42 @@ private struct InstalledAppRowView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The app and its data are removed from this iPhone.")
+        }
+    }
+
+    @ViewBuilder
+    private var rowMenuItems: some View {
+        if !model.isLiveContainer {
+            SwiftUI.Button {
+                model.refresh(item)
+            } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+        }
+
+        SwiftUI.Button {
+            model.open(item)
+        } label: {
+            Label("Open", systemImage: "arrow.up.forward.app")
+        }
+
+        if !model.isLiveContainer {
+            SwiftUI.Button {
+                model.deactivate(item)
+            } label: {
+                Label(
+                    item.isActive ? "Deactivate" : "Activate",
+                    systemImage: item.isActive ? "pause.circle" : "play.circle"
+                )
+            }
+        }
+
+        if canDelete {
+            SwiftUI.Button(role: .destructive) {
+                confirmDelete = true
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
         }
     }
 }

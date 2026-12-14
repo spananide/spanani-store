@@ -126,11 +126,13 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 260)
 
-            Text("Apps run for 7 days")
+            Text(model.isLiveContainer ? "Renew once a week" : "Apps run for 7 days")
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
 
-            Text("A free Apple ID signs apps for 7 days. Refresh them in My Apps before the countdown ends and they keep working.")
+            Text(model.isLiveContainer
+                 ? "Your free Apple ID keeps spanani Store running for 7 days. Before it ends, connect your iPhone and run spanani Installer on your PC again. Your apps and data stay."
+                 : "A free Apple ID signs apps for 7 days. Refresh them in My Apps before the countdown ends and they keep working.")
                 .font(.system(size: 17))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
@@ -179,16 +181,18 @@ struct OnboardingView: View {
                     .minimumScaleFactor(0.7)
             }
 
-            HStack(spacing: 6) {
-                Capsule()
-                    .fill(Color.brand)
-                    .frame(height: 8)
-                Capsule()
-                    .fill(Color.brand)
-                    .frame(height: 8)
-                Capsule()
-                    .fill(Color.paperSunk)
-                    .frame(height: 8)
+            if !model.isLiveContainer {
+                HStack(spacing: 6) {
+                    Capsule()
+                        .fill(Color.brand)
+                        .frame(height: 8)
+                    Capsule()
+                        .fill(Color.brand)
+                        .frame(height: 8)
+                    Capsule()
+                        .fill(Color.paperSunk)
+                        .frame(height: 8)
+                }
             }
         }
         .padding(22)
@@ -235,7 +239,7 @@ struct OnboardingView: View {
                 VStack(spacing: 12) {
                     ForEach(starterApps) { app in
                         HStack(spacing: 12) {
-                            AppIconView(
+                            SpAppIconView(
                                 tint: app.tint,
                                 symbol: app.symbol,
                                 iconURL: app.iconURL,

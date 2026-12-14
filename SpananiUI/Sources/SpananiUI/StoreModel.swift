@@ -10,7 +10,7 @@ public protocol StoreActions: AnyObject {
     func deactivate(_ app: InstalledItem) async throws
     func deleteApp(_ app: InstalledItem) async throws
     func addSource(urlString: String) async throws
-    func removeSource(_ source: SourceItem) async throws
+    func removeSource(_ source: SpSourceItem) async throws
     func refreshSources() async
     func signOut() async
     func signIn() async
@@ -23,7 +23,7 @@ public protocol StoreActions: AnyObject {
 public extension StoreActions {
     func deleteApp(_ app: InstalledItem) async throws {}
     func addSource(urlString: String) async throws {}
-    func removeSource(_ source: SourceItem) async throws {}
+    func removeSource(_ source: SpSourceItem) async throws {}
     func refreshSources() async {}
     func signOut() async {}
     func signIn() async {}
@@ -44,7 +44,7 @@ public enum SubmitState: Equatable {
 public final class StoreModel: ObservableObject {
     @Published public var apps: [StoreItem]
     @Published public var installed: [InstalledItem] { didSet { catchIPAInstall() } }
-    @Published public var sources: [SourceItem]
+    @Published public var sources: [SpSourceItem]
     @Published public var changes: [ChangeItem]
     @Published public var favorites: Set<String>
     @Published public var autoRefreshEnabled: Bool
@@ -59,6 +59,7 @@ public final class StoreModel: ObservableObject {
     @Published public var toast: InstalledItem?          // "<name> is ready" card
     @Published public var newInstalls: Set<String> = []  // ids of freshly installed apps not yet seen in My Apps
     @Published public var openAppID: String? = nil       // set by the sidestore://app deep link
+    @Published public var isLiveContainer = false
     private var toastToken = UUID()
     private var ipaKnownIDs: Set<String>?                // ids present before an .ipa install started
 
@@ -85,7 +86,7 @@ public final class StoreModel: ObservableObject {
     public init(
         apps: [StoreItem] = [],
         installed: [InstalledItem] = [],
-        sources: [SourceItem] = [],
+        sources: [SpSourceItem] = [],
         changes: [ChangeItem] = [],
         account: AccountInfo = AccountInfo(),
         activeLimit: Int = 3,
@@ -509,7 +510,7 @@ public final class StoreModel: ObservableObject {
                 )
             }
             try? await Task.sleep(nanoseconds: 300_000_000)
-            let newSource = SourceItem(
+            let newSource = SpSourceItem(
                 name: host.capitalized,
                 url: trimmed,
                 appCount: 0,
@@ -520,7 +521,7 @@ public final class StoreModel: ObservableObject {
         }
     }
 
-    public func removeSource(_ source: SourceItem) {
+    public func removeSource(_ source: SpSourceItem) {
         Haptics.impact(.medium)
         Task {
             if let actions = self.actions {

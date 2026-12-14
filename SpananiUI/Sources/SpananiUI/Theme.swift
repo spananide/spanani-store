@@ -51,7 +51,7 @@ public enum SpananiFont {
         ]
 
         for name in fontNames {
-            if let url = Bundle.module.url(forResource: name, withExtension: "ttf") {
+            if let url = SpananiBundle.bundle.url(forResource: name, withExtension: "ttf") {
                 CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
             }
         }
@@ -117,16 +117,16 @@ enum Haptics {
 
 public enum SpananiLogo {
     public static func markImage() -> Image {
-        if let path = Bundle.module.path(forResource: "Mark", ofType: "png"),
+        if let path = SpananiBundle.bundle.path(forResource: "Mark", ofType: "png"),
            let uiImage = UIImage(contentsOfFile: path) {
             return Image(uiImage: uiImage).renderingMode(.template)
         }
-        if let url = Bundle.module.url(forResource: "Mark", withExtension: "png"),
+        if let url = SpananiBundle.bundle.url(forResource: "Mark", withExtension: "png"),
            let data = try? Data(contentsOf: url),
            let uiImage = UIImage(data: data) {
             return Image(uiImage: uiImage).renderingMode(.template)
         }
-        return Image("Mark", bundle: .module).renderingMode(.template)
+        return Image("Mark", bundle: SpananiBundle.bundle).renderingMode(.template)
     }
 }
 

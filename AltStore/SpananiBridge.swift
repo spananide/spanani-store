@@ -189,9 +189,9 @@ final class SpananiBridge: StoreActions {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
         }
 
-        let mappedSources: [SourceItem] = sortedSources.map { source in
+        let mappedSources: [SpSourceItem] = sortedSources.map { source in
             let tintColor = source.effectiveTintColor ?? defaultTint
-            return SourceItem(
+            return SpSourceItem(
                 id: source.identifier,
                 name: source.name,
                 url: source.sourceURL.absoluteString,
@@ -593,7 +593,7 @@ final class SpananiBridge: StoreActions {
         debugLog("[SpananiBridge] addSource() completed successfully for: \(urlString)")
     }
 
-    func removeSource(_ source: SourceItem) async throws {
+    func removeSource(_ source: SpSourceItem) async throws {
         debugLog("[SpananiBridge] removeSource() requested for: \(source.id)")
         let context = DatabaseManager.shared.viewContext
 

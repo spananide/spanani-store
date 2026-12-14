@@ -287,15 +287,15 @@ public enum DemoData {
             )
         ]
 
-        let sources: [SourceItem] = [
-            SourceItem(
+        let sources: [SpSourceItem] = [
+            SpSourceItem(
                 id: "source-spanani",
                 name: "spanani.de",
                 url: "https://apps.spanani.de/source.json",
                 appCount: 12,
                 tint: .accentColor
             ),
-            SourceItem(
+            SpSourceItem(
                 id: "source-community",
                 name: "Community Source",
                 url: "https://community.spanani.de/apps.json",

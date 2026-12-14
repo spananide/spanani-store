@@ -32,9 +32,15 @@ public struct SpananiRoot: View {
             Color.paper
                 .ignoresSafeArea()
 
-            GeometryReader { geo in
+            if model.isLiveContainer {
+                // LC hosts this as a normal root view (full safe area), so no GeometryReader; .id forces a fresh tab view per selection
                 tabContent
-                    .padding(.top, missingTopInset(geo.safeAreaInsets.top))
+                    .id(selectedTab)
+            } else {
+                GeometryReader { geo in
+                    tabContent
+                        .padding(.top, missingTopInset(geo.safeAreaInsets.top))
+                }
             }
 
             VStack {
@@ -154,10 +160,11 @@ private struct InstallToastCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AppIconView(
+            SpAppIconView(
                 tint: item.tint,
                 symbol: item.symbol,
                 iconURL: item.iconURL,
+                image: item.iconImage,
                 size: 44
             )
 

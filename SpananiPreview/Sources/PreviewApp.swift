@@ -30,6 +30,9 @@ struct PreviewApp: App {
 
         let store = MainActor.assumeIsolated { () -> StoreModel in
             let model = DemoData.makeModel()
+            if UserDefaults.standard.bool(forKey: "lc") {
+                model.isLiveContainer = true
+            }
             if UserDefaults.standard.bool(forKey: "justInstalled"),
                let item = model.installed.last {
                 model.newInstalls = [item.id]

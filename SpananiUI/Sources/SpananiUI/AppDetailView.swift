@@ -41,7 +41,7 @@ struct AppDetailView: View {
         ZStack {
             app.tint
 
-            AppIconView(
+            SpAppIconView(
                 tint: app.tint,
                 symbol: app.symbol,
                 iconURL: app.iconURL,

@@ -331,7 +331,7 @@ struct DiscoverView: View {
                             selectedApp = app
                         } label: {
                             VStack(spacing: 8) {
-                                AppIconView(
+                                SpAppIconView(
                                     tint: app.tint,
                                     symbol: app.symbol,
                                     iconURL: app.iconURL,
@@ -649,7 +649,7 @@ private struct FeaturedCard: View {
                         .frame(height: 52)
                     HStack {
                         Spacer()
-                        AppIconView(
+                        SpAppIconView(
                             tint: app.tint,
                             symbol: app.symbol,
                             iconURL: app.iconURL,
@@ -743,7 +743,7 @@ private struct CompactAppRow: View {
         VStack(spacing: 0) {
             Button(action: onSelect) {
                 HStack(spacing: 12) {
-                    AppIconView(
+                    SpAppIconView(
                         tint: app.tint,
                         symbol: app.symbol,
                         iconURL: app.iconURL,
@@ -810,7 +810,7 @@ private struct ShelfCard: View {
                     CommunityBadge()
                 }
 
-                AppIconView(
+                SpAppIconView(
                     tint: app.tint,
                     symbol: app.symbol,
                     iconURL: app.iconURL,
@@ -1132,7 +1132,7 @@ private struct ChangeRowView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                AppIconView(
+                SpAppIconView(
                     tint: change.tint,
                     symbol: change.symbol,
                     iconURL: change.iconURL,

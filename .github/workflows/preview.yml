@@ -64,6 +64,8 @@ jobs:
           shot shot-onboarding-0.png -tab 0 -onboarding 0
           shot shot-onboarding-1.png -tab 0 -onboarding 1
           shot shot-onboarding-2.png -tab 0 -onboarding 2
+          shot shot-lc-myapps.png -tab 1 -lc 1 -justInstalled 1
+          shot shot-lc-onboarding-1.png -tab 0 -lc 1 -onboarding 1
 
       - name: Upload Screenshots
         uses: actions/upload-artifact@v4
