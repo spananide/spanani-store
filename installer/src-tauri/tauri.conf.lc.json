@@ -1,0 +1,9 @@
+{
+  "productName": "spanani Installer",
+  "identifier": "de.spanani.installer.lc",
+  "bundle": {
+    "resources": {
+      "resources/LiveContainer+spanani.ipa": "LiveContainer+spanani.ipa"
+    }
+  }
+}
