@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var model: StoreModel
     @State private var isConfirmSignOutPresented = false
+    @State private var showLogs = UserDefaults.standard.bool(forKey: "logs")
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -28,6 +29,9 @@ struct SettingsView: View {
                 model.signOut()
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .sheet(isPresented: $showLogs) {
+            LogsView()
         }
     }
 
@@ -293,8 +297,7 @@ struct SettingsView: View {
                             .font(.brand(20, .extrabold))
                             .foregroundColor(.ink)
 
-                        let versionString = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
-                        Text("Version \(versionString)")
+                        Text("Version \(model.storeVersion)")
                             .font(.system(size: 14))
                             .foregroundColor(.inkSoft)
                     }
@@ -320,6 +323,30 @@ struct SettingsView: View {
                         .foregroundColor(.inkSoft)
                 }
                 .padding(16)
+
+                Rectangle()
+                    .fill(Color.paperSunk)
+                    .frame(height: 1)
+                    .padding(.horizontal, 16)
+
+                SwiftUI.Button {
+                    showLogs = true
+                } label: {
+                    HStack {
+                        Text("Logs")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(.ink)
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.inkFaint)
+                    }
+                    .padding(16)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .background(Color.paperRaised)
             .clipShape(RoundedRectangle(cornerRadius: SpananiRadius.tile, style: .continuous))

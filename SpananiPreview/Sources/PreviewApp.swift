@@ -29,6 +29,9 @@ struct PreviewApp: App {
         initialSubmit = UserDefaults.standard.bool(forKey: "submit")
 
         let store = MainActor.assumeIsolated { () -> StoreModel in
+            SpLog.add("Preview started")
+            SpLog.add("Install start: Delta 1.6")
+            SpLog.add("Error: Could not connect [NSURLErrorDomain -1004]")
             let model = DemoData.makeModel()
             if UserDefaults.standard.bool(forKey: "lc") {
                 model.isLiveContainer = true
@@ -43,6 +46,10 @@ struct PreviewApp: App {
                 if tab != 1 {
                     model.toast = item
                 }
+            }
+            if let latest = UserDefaults.standard.string(forKey: "storeUpdate") {
+                model.storeVersion = "0.13.0"
+                model.latestStoreVersion = latest
             }
             return model
         }
