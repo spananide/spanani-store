@@ -726,46 +726,6 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: - 2. Collections Shelves
-
-    @ViewBuilder
-    private var collectionsShelves: some View {
-        let visibleCollections = model.collections.filter { model.apps(in: $0).count >= 2 }
-        if !visibleCollections.isEmpty {
-            VStack(alignment: .leading, spacing: 28) {
-                ForEach(visibleCollections) { collection in
-                    let collectionApps = model.apps(in: collection)
-                    VStack(alignment: .leading, spacing: 14) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(collection.title)
-                                .font(.brand(22, .extrabold))
-                                .foregroundColor(.ink)
-
-                            if !collection.subtitle.isEmpty {
-                                Text(collection.subtitle)
-                                    .font(.system(size: 14))
-                                    .foregroundColor(.inkSoft)
-                            }
-                        }
-                        .padding(.horizontal, 20)
-
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(alignment: .top, spacing: 14) {
-                                ForEach(collectionApps) { app in
-                                    ShelfCard(app: app) {
-                                        selectedApp = app
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 20)
-                        }
-                    }
-                }
-            }
-            .id("collections")
-        }
-    }
-
     // MARK: - 4. Category Shelves
 
     @ViewBuilder
