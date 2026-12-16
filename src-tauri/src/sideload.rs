@@ -246,7 +246,7 @@ pub async fn install_spanani_store_operation(
             .temp_dir()
             .map_err(|e| AppError::Filesystem("Failed to get temp dir".into(), e.to_string()))?
             .join("spanani-Store.ipa");
-        if download(url, &fresh).await.is_ok() {
+        if !newer_than_latest_release().await && download(url, &fresh).await.is_ok() {
             fresh
         } else {
             let dest = handle
@@ -306,6 +306,15 @@ pub async fn install_spanani_store_operation(
 
     op.complete("pairing")?;
     Ok(())
+}
+
+/// A build newer than the Latest release is a test build: it installs its bundled store, not the released one.
+#[cfg(feature = "lc")]
+async fn newer_than_latest_release() -> bool {
+    let Ok(resp) = reqwest::get("https://github.com/spananide/spanani-installer/releases/latest").await else { return false };
+    let tag = resp.url().path_segments().and_then(|s| s.last()).unwrap_or("").trim_start_matches('v').to_string();
+    let parse = |v: &str| v.split('.').map(|p| p.parse::<u32>().unwrap_or(0)).collect::<Vec<_>>();
+    !tag.is_empty() && parse(env!("CARGO_PKG_VERSION")) > parse(&tag)
 }
 
 pub async fn download(url: impl AsRef<str>, dest: &PathBuf) -> Result<(), AppError> {

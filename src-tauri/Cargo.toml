@@ -1,6 +1,6 @@
 [package]
 name = "iloader"
-version = "2.7.0"
+version = "2.7.1"
 description = "User-friendly sideloader"
 authors = ["spananide"]
 edition = "2024"
