@@ -905,7 +905,7 @@ public final class StoreModel: ObservableObject {
                     if let decoded = try? JSONDecoder().decode(ErrorResponse.self, from: data),
                        let serverError = decoded.error,
                        !serverError.isEmpty {
-                        errorMessage = serverError
+                        errorMessage = L(serverError)
                     } else {
                         errorMessage = L("Upload failed. Check your connection and try again.")
                     }
@@ -1040,7 +1040,7 @@ public final class StoreModel: ObservableObject {
                 if let decoded = try? JSONDecoder().decode(ErrorResponse.self, from: data),
                    let message = decoded.error,
                    !message.isEmpty {
-                    return message
+                    return L(message)  // server texts are English keys in Spanani.strings
                 }
                 return L("Could not add wish (HTTP %d).", http.statusCode)
             }

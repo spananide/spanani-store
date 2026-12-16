@@ -290,3 +290,14 @@
 "App not found." = "App nicht gefunden.";
 "Not available for LiveContainer apps" = "Für LiveContainer-Apps nicht verfügbar";
 "Invalid JSON format: expected dictionary at root." = "Ungültiges JSON-Format: Wörterbuch auf oberster Ebene erwartet.";
+
+/* Server messages (store-api returns English; the app shows them through L) */
+"Daily limit reached. Try again tomorrow." = "Tageslimit erreicht. Versuch es morgen nochmal.";
+"Type an app name (2-60 characters)." = "Gib einen App-Namen ein (2-60 Zeichen).";
+"That file is not a valid IPA (zip)." = "Die Datei ist keine gültige IPA (zip).";
+"Could not store the file. Try again later." = "Die Datei konnte nicht gespeichert werden. Versuch es später nochmal.";
+"File too large" = "Datei zu groß";
+"File too small (minimum 1001 bytes)" = "Datei zu klein (mindestens 1001 Bytes)";
+"File name must end with .ipa" = "Der Dateiname muss auf .ipa enden";
+"server error" = "Serverfehler";
+"not found" = "Nicht gefunden";

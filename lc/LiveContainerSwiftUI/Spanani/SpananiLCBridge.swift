@@ -688,10 +688,13 @@ final class SpananiLCBridge: StoreActions {
                     continue
                 }
                 let subtitle = (colDict["subtitle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                // German iPhone: prefer "title_de" / "subtitle_de" when the source has them
+                let titleDE = appIsGerman ? (colDict["title_de"] as? String) : nil
+                let subtitleDE = appIsGerman ? (colDict["subtitle_de"] as? String) : nil
                 parsedCollections.append(ParsedCollection(
                     id: id,
-                    title: title,
-                    subtitle: subtitle,
+                    title: titleDE ?? title,
+                    subtitle: subtitleDE ?? subtitle,
                     apps: appIDs
                 ))
             }

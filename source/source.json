@@ -21,7 +21,9 @@
         "org.ppsspp.ppsspp",
         "org.provenance-emu.provenance",
         "com.jevon.pocket8"
-      ]
+      ],
+      "title_de": "Emulatoren",
+      "subtitle_de": "Spiel deine alten Games"
     },
     {
       "id": "devtools",
@@ -31,7 +33,9 @@
         "com.utmapp.UTM-SE",
         "app.ish.iSH",
         "thebaselab.VS-Code"
-      ]
+      ],
+      "title_de": "Dev-Tools",
+      "subtitle_de": "Ein echtes Terminal und ein Editor auf dem iPhone"
     },
     {
       "id": "read",
@@ -41,7 +45,9 @@
         "app.aidoku.Aidoku",
         "com.minh-ton.Reynard",
         "de.spanani.fmhy"
-      ]
+      ],
+      "title_de": "Lesen & surfen",
+      "subtitle_de": "Manga, das Web und gratis Zeug"
     }
   ],
   "apps": [
