@@ -525,6 +525,7 @@ final class SpananiLCBridge: StoreActions {
             domain: "SpananiLCBridge",
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: L("Not available for LiveContainer apps")]
+        )
     }
 
     func signOut() async {}
