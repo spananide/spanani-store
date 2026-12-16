@@ -104,6 +104,27 @@ public struct SpananiRoot: View {
                 Text(error)
             }
         }
+        .alert(
+            model.sizeWarning?.notEnoughSpace == true ? "Not enough space" : "Big app",
+            isPresented: Binding(
+                get: { model.sizeWarning != nil },
+                set: { if !$0 { model.cancelSizeWarning() } }
+            ),
+            presenting: model.sizeWarning
+        ) { _ in
+            SwiftUI.Button("Install anyway") {
+                model.confirmSizeWarning()
+            }
+            SwiftUI.Button("Cancel", role: .cancel) {
+                model.cancelSizeWarning()
+            }
+        } message: { warning in
+            if let free = warning.free {
+                Text("\(warning.app.name) needs about \(Formatters.fileSize(warning.needed)). You have \(Formatters.fileSize(free)) free.")
+            } else {
+                Text("\(warning.app.name) needs about \(Formatters.fileSize(warning.needed)).")
+            }
+        }
     }
 
     // Opens the app from a sidestore://app link once it is loaded and the onboarding is done.

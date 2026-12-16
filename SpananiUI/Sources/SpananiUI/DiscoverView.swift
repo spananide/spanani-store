@@ -13,6 +13,9 @@ struct DiscoverView: View {
     var onNavigateToTab: ((Int) -> Void)? = nil
 
     @State private var searchText: String = ""
+    @State private var searchCategory: String? = nil
+    @State private var searchMaxBytes: Int64? = nil
+    @State private var searchSource: String? = nil
     @State private var filter: String = UserDefaults.standard.string(forKey: "filter") ?? "For you"
     @State private var activeCategory: CategoryRef?
     @State private var showChanges: Bool = false
@@ -22,6 +25,7 @@ struct DiscoverView: View {
     @State private var pendingIPAURL: URL? = nil
     @State private var pendingIPAName: String = ""
     @State private var isSubmitPresented: Bool = false
+    @State private var isWishListPresented: Bool = UserDefaults.standard.bool(forKey: "wishlist")
     @State private var hasHandledInitialSubmit: Bool = false
 
     init(
@@ -77,12 +81,46 @@ struct DiscoverView: View {
     }
 
     private var filteredApps: [StoreItem] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return [] }
         return model.apps.filter { app in
-            app.name.lowercased().contains(query)
-                || app.subtitle.lowercased().contains(query)
-                || app.developer.lowercased().contains(query)
+            let matchesQuery = app.name.localizedCaseInsensitiveContains(query)
+                || app.subtitle.localizedCaseInsensitiveContains(query)
+                || app.developer.localizedCaseInsensitiveContains(query)
+                || app.description.localizedCaseInsensitiveContains(query)
+                || app.category.localizedCaseInsensitiveContains(query)
+            guard matchesQuery else { return false }
+
+            if let cat = searchCategory, app.category != cat {
+                return false
+            }
+            if let maxBytes = searchMaxBytes, app.sizeBytes >= maxBytes {
+                return false
+            }
+            if let source = searchSource {
+                if source == "Community" && !app.isCommunity {
+                    return false
+                }
+                if source == "spanani" && app.isCommunity {
+                    return false
+                }
+            }
+            return true
+        }
+    }
+
+    private var hasActiveSearchFilter: Bool {
+        searchCategory != nil || searchMaxBytes != nil || searchSource != nil
+    }
+
+    private var sizeFilterLabel: String {
+        switch searchMaxBytes {
+        case Int64(100 * 1024 * 1024):
+            return "Under 100 MB"
+        case Int64(500 * 1024 * 1024):
+            return "Under 500 MB"
+        default:
+            return "Size"
         }
     }
 
@@ -100,7 +138,14 @@ struct DiscoverView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
                 headerSection
-                searchAndIPARow
+
+                VStack(alignment: .leading, spacing: 10) {
+                    searchAndIPARow
+
+                    if isSearching {
+                        searchFiltersRow
+                    }
+                }
 
                 if let progress = model.ipaProgress {
                     ipaProgressBanner(progress: progress)
@@ -158,6 +203,10 @@ struct DiscoverView: View {
             SubmitSheet()
                 .environmentObject(model)
         }
+        .sheet(isPresented: $isWishListPresented) {
+            WishListView()
+                .environmentObject(model)
+        }
         .sheet(item: $activeCategory) { cat in
             CategoryListView(category: cat.id)
                 .environmentObject(model)
@@ -165,6 +214,17 @@ struct DiscoverView: View {
         .sheet(isPresented: $showChanges) {
             ChangesListView()
                 .environmentObject(model)
+        }
+        .onChange(of: isSearching) { wasSearching, nowSearching in
+            if !wasSearching && nowSearching {
+                if model.categories.contains(filter) {
+                    searchCategory = filter
+                }
+            } else if !nowSearching {
+                searchCategory = nil
+                searchMaxBytes = nil
+                searchSource = nil
+            }
         }
         .onAppear {
             if initialSubmit && !hasHandledInitialSubmit {
@@ -245,6 +305,108 @@ struct DiscoverView: View {
             .accessibilityLabel("Install IPA")
         }
         .padding(.horizontal, 20)
+    }
+
+    private var searchFiltersRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Menu {
+                    SwiftUI.Button("All") {
+                        Haptics.selection()
+                        searchCategory = nil
+                    }
+                    ForEach(model.categories, id: \.self) { category in
+                        SwiftUI.Button(category) {
+                            Haptics.selection()
+                            searchCategory = category
+                        }
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: searchCategory ?? "Category",
+                        isSelected: searchCategory != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                Menu {
+                    SwiftUI.Button("Any") {
+                        Haptics.selection()
+                        searchMaxBytes = nil
+                    }
+                    SwiftUI.Button("Under 100 MB") {
+                        Haptics.selection()
+                        searchMaxBytes = Int64(100 * 1024 * 1024)
+                    }
+                    SwiftUI.Button("Under 500 MB") {
+                        Haptics.selection()
+                        searchMaxBytes = Int64(500 * 1024 * 1024)
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: sizeFilterLabel,
+                        isSelected: searchMaxBytes != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                Menu {
+                    SwiftUI.Button("All") {
+                        Haptics.selection()
+                        searchSource = nil
+                    }
+                    SwiftUI.Button("spanani") {
+                        Haptics.selection()
+                        searchSource = "spanani"
+                    }
+                    SwiftUI.Button("Community") {
+                        Haptics.selection()
+                        searchSource = "Community"
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: searchSource ?? "Source",
+                        isSelected: searchSource != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                if hasActiveSearchFilter {
+                    SwiftUI.Button {
+                        Haptics.selection()
+                        searchCategory = nil
+                        searchMaxBytes = nil
+                        searchSource = nil
+                    } label: {
+                        Text("Clear")
+                            .font(.brand(14, .semibold))
+                            .foregroundColor(.brand)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 1)
+        }
+    }
+
+    private func searchFilterChipLabel(title: String, isSelected: Bool) -> some View {
+        Text(title)
+            .font(.brand(14, .semibold))
+            .foregroundColor(isSelected ? .white : .inkSoft)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(isSelected ? Color.brand : Color.paperRaised)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(isSelected ? Color.clear : Color.paperSunk, lineWidth: 1)
+            )
     }
 
     // MARK: - IPA Progress Banner
@@ -373,7 +535,10 @@ struct DiscoverView: View {
                 topPicksSection
             }
 
-            // 2. Favourites Row
+            // 2. Collections Shelves
+            collectionsShelves
+
+            // 3. Favourites Row
             if !model.favoriteApps.isEmpty {
                 favoritesSection
             }
@@ -428,6 +593,46 @@ struct DiscoverView: View {
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.viewAligned)
+        }
+    }
+
+    // MARK: - 2. Collections Shelves
+
+    @ViewBuilder
+    private var collectionsShelves: some View {
+        let visibleCollections = model.collections.filter { model.apps(in: $0).count >= 2 }
+        if !visibleCollections.isEmpty {
+            VStack(alignment: .leading, spacing: 28) {
+                ForEach(visibleCollections) { collection in
+                    let collectionApps = model.apps(in: collection)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(collection.title)
+                                .font(.brand(22, .extrabold))
+                                .foregroundColor(.ink)
+
+                            if !collection.subtitle.isEmpty {
+                                Text(collection.subtitle)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.inkSoft)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 14) {
+                                ForEach(collectionApps) { app in
+                                    ShelfCard(app: app) {
+                                        selectedApp = app
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                    }
+                }
+            }
+            .id("collections")
         }
     }
 
@@ -518,6 +723,46 @@ struct DiscoverView: View {
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.viewAligned)
+        }
+    }
+
+    // MARK: - 2. Collections Shelves
+
+    @ViewBuilder
+    private var collectionsShelves: some View {
+        let visibleCollections = model.collections.filter { model.apps(in: $0).count >= 2 }
+        if !visibleCollections.isEmpty {
+            VStack(alignment: .leading, spacing: 28) {
+                ForEach(visibleCollections) { collection in
+                    let collectionApps = model.apps(in: collection)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(collection.title)
+                                .font(.brand(22, .extrabold))
+                                .foregroundColor(.ink)
+
+                            if !collection.subtitle.isEmpty {
+                                Text(collection.subtitle)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.inkSoft)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 14) {
+                                ForEach(collectionApps) { app in
+                                    ShelfCard(app: app) {
+                                        selectedApp = app
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                    }
+                }
+            }
+            .id("collections")
         }
     }
 
@@ -695,23 +940,39 @@ struct DiscoverView: View {
                 Spacer()
             }
 
-            Button {
-                Haptics.impact(.medium)
-                isSubmitPresented = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
-                    Text("Suggest an app")
-                        .font(.brand(14, .semibold))
+            HStack(spacing: 10) {
+                SwiftUI.Button {
+                    Haptics.impact(.medium)
+                    isSubmitPresented = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 13, weight: .bold))
+                        Text("Suggest an app")
+                            .font(.brand(14, .semibold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .frame(height: 36)
+                    .background(Color.brand)
+                    .clipShape(Capsule())
                 }
-                .foregroundColor(.white)
-                .padding(.horizontal, 16)
-                .frame(height: 36)
-                .background(Color.brand)
-                .clipShape(Capsule())
+                .buttonStyle(.plain)
+
+                SwiftUI.Button {
+                    Haptics.selection()
+                    isWishListPresented = true
+                } label: {
+                    Text("Wish list")
+                        .font(.brand(13, .semibold))
+                        .foregroundColor(.brand)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .background(Color.brand.opacity(0.14))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(18)
         .background(Color.paperRaised)

@@ -53,32 +53,43 @@ struct SubmitSheet: View {
                 model.resetSubmit()
             }
         }
+        .task {
+            await model.refreshSubmissionStatus()
+        }
     }
 
     // MARK: - Success View
 
     private var successView: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        VStack(spacing: 0) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 20) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 64, weight: .bold))
+                        .foregroundColor(.success)
+                        .padding(.top, 36)
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64, weight: .bold))
-                .foregroundColor(.success)
+                    Text("Thanks! We will have a look.")
+                        .font(.brand(24, .extrabold))
+                        .foregroundColor(.ink)
+                        .multilineTextAlignment(.center)
 
-            Text("Thanks! We will have a look.")
-                .font(.brand(24, .extrabold))
-                .foregroundColor(.ink)
-                .multilineTextAlignment(.center)
+                    Text("Your app suggestion has been submitted. We check every file before it goes live.")
+                        .font(.system(size: 14))
+                        .foregroundColor(.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
 
-            Text("Your app suggestion has been submitted. We check every file before it goes live.")
-                .font(.system(size: 14))
-                .foregroundColor(.inkSoft)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                    if !model.submissions.isEmpty {
+                        submissionsSection
+                            .padding(.top, 8)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            }
 
-            Spacer()
-
-            Button {
+            SwiftUI.Button {
                 dismiss()
                 model.resetSubmit()
             } label: {
@@ -91,8 +102,10 @@ struct SubmitSheet: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+            .padding(.top, 8)
         }
-        .padding(24)
     }
 
     // MARK: - Form Content
@@ -110,10 +123,108 @@ struct SubmitSheet: View {
                 }
 
                 actionButton
+
+                if !model.submissions.isEmpty {
+                    submissionsSection
+                        .padding(.top, 4)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, 40)
+        }
+    }
+
+    // MARK: - Your Suggestions
+
+    private var submissionsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your suggestions")
+                .font(.brand(16, .semibold))
+                .foregroundColor(.inkSoft)
+
+            VStack(spacing: 0) {
+                ForEach(Array(model.submissions.enumerated()), id: \.element.id) { index, record in
+                    submissionRow(record)
+
+                    if index < model.submissions.count - 1 {
+                        Rectangle()
+                            .fill(Color.paperSunk)
+                            .frame(height: 1)
+                            .padding(.horizontal, 16)
+                    }
+                }
+            }
+            .background(Color.paperRaised)
+            .clipShape(RoundedRectangle(cornerRadius: SpananiRadius.tile, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: SpananiRadius.tile, style: .continuous)
+                    .stroke(Color.paperSunk, lineWidth: 1)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func submissionRow(_ record: SubmissionRecord) -> some View {
+        let matchingBundleId: String? = {
+            guard record.status == "added",
+                  let bundleId = record.bundleId,
+                  model.apps.contains(where: { $0.id == bundleId }) else {
+                return nil
+            }
+            return bundleId
+        }()
+
+        if let bundleId = matchingBundleId {
+            SwiftUI.Button {
+                Haptics.selection()
+                model.openAppID = bundleId
+                dismiss()
+            } label: {
+                submissionRowContent(record)
+            }
+            .buttonStyle(.plain)
+        } else {
+            submissionRowContent(record)
+        }
+    }
+
+    private func submissionRowContent(_ record: SubmissionRecord) -> some View {
+        let pill = submissionPillInfo(for: record.status)
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.appName)
+                    .font(.brand(15, .semibold))
+                    .foregroundColor(.ink)
+                    .lineLimit(1)
+
+                Text(record.date.formatted(date: .abbreviated, time: .omitted))
+                    .font(.system(size: 12))
+                    .foregroundColor(.inkSoft)
+            }
+
+            Spacer(minLength: 8)
+
+            Text(pill.label)
+                .font(.brand(12, .semibold))
+                .foregroundColor(pill.color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(pill.color.opacity(0.14))
+                .clipShape(Capsule())
+        }
+        .padding(16)
+        .contentShape(Rectangle())
+    }
+
+    private func submissionPillInfo(for status: String) -> (label: String, color: Color) {
+        switch status {
+        case "added":
+            return ("Added", .success)
+        case "declined":
+            return ("Declined", .danger)
+        default:
+            return ("Pending", .warning)
         }
     }
 

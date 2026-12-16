@@ -259,8 +259,27 @@ final class SpananiLCBridge: StoreActions {
         allChanges.sort { $0.date > $1.date }
         let finalChanges = Array(allChanges.prefix(40))
 
+        var finalCollections: [SpCollection] = []
+        var seenCollectionIDs = Set<String>()
+        for urlString in sourceURLs {
+            guard case .success(let parsedSource)? = fetchedSources[urlString] else { continue }
+            for col in parsedSource.collections {
+                guard !seenCollectionIDs.contains(col.id) else { continue }
+                let knownCount = Set(col.apps.filter { seenAppIDs.contains($0) }).count
+                guard knownCount >= 2 else { continue }
+                seenCollectionIDs.insert(col.id)
+                finalCollections.append(SpCollection(
+                    id: col.id,
+                    title: col.title,
+                    subtitle: col.subtitle,
+                    appIDs: col.apps
+                ))
+            }
+        }
+
         self.downloadURLs = newDownloadURLs
         self.model.apps = finalApps
+        self.model.collections = finalCollections
         self.model.sources = finalSources
         self.model.changes = finalChanges
 
@@ -659,8 +678,34 @@ final class SpananiLCBridge: StoreActions {
             }
         }
 
+        var parsedCollections: [ParsedCollection] = []
+        if let collectionsArray = json["collections"] as? [[String: Any]] {
+            for colDict in collectionsArray {
+                guard let id = (colDict["id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !id.isEmpty,
+                      let title = (colDict["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !title.isEmpty,
+                      let appIDs = colDict["apps"] as? [String] else {
+                    continue
+                }
+                let subtitle = (colDict["subtitle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                parsedCollections.append(ParsedCollection(
+                    id: id,
+                    title: title,
+                    subtitle: subtitle,
+                    apps: appIDs
+                ))
+            }
+        }
+
         let name = (sourceName?.isEmpty == false ? sourceName! : (identifier?.isEmpty == false ? identifier! : "Source"))
-        return ParsedSource(name: name, identifier: identifier, apps: parsedApps, featuredApps: json["featuredApps"] as? [String] ?? [])
+        return ParsedSource(
+            name: name,
+            identifier: identifier,
+            apps: parsedApps,
+            featuredApps: json["featuredApps"] as? [String] ?? [],
+            collections: parsedCollections
+        )
     }
 
     private nonisolated static func parseSize(_ raw: Any?) -> Int64? {
@@ -699,6 +744,14 @@ private struct ParsedSource: Sendable {
     let identifier: String?
     let apps: [ParsedApp]
     let featuredApps: [String]
+    let collections: [ParsedCollection]
+}
+
+private struct ParsedCollection: Sendable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let apps: [String]
 }
 
 private struct ParsedApp: Sendable {
