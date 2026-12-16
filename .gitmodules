@@ -9,3 +9,6 @@
 	url = https://github.com/spananide/SideSign
 	branch = spanani
 
+[submodule "lc/litehook"]
+	path = lc/litehook
+	url = https://github.com/spananide/litehook
