@@ -239,18 +239,29 @@ pub async fn install_spanani_store_operation(
 
     #[cfg(feature = "lc")]
     let dest = {
-        let dest = handle
+        // Latest released store first, so an old installer still installs the newest store
+        let url = "https://github.com/spananide/spanani-installer/releases/latest/download/spanani-Store.ipa";
+        let fresh = handle
             .path()
-            .resource_dir()
-            .map_err(|e| AppError::Filesystem("Failed to get resource dir".into(), e.to_string()))?
-            .join("LiveContainer+spanani.ipa");
-        op.fail_if_err(
-            "download",
-            tokio::fs::metadata(&dest)
-                .await
-                .map_err(|e| AppError::Filesystem("Bundled IPA missing".into(), e.to_string())),
-        )?;
-        dest
+            .temp_dir()
+            .map_err(|e| AppError::Filesystem("Failed to get temp dir".into(), e.to_string()))?
+            .join("spanani-Store.ipa");
+        if download(url, &fresh).await.is_ok() {
+            fresh
+        } else {
+            let dest = handle
+                .path()
+                .resource_dir()
+                .map_err(|e| AppError::Filesystem("Failed to get resource dir".into(), e.to_string()))?
+                .join("LiveContainer+spanani.ipa");
+            op.fail_if_err(
+                "download",
+                tokio::fs::metadata(&dest)
+                    .await
+                    .map_err(|e| AppError::Filesystem("Bundled IPA missing".into(), e.to_string())),
+            )?;
+            dest
+        }
     };
     #[cfg(not(feature = "lc"))]
     let dest = {
