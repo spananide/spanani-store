@@ -1,4 +1,4 @@
-name: Preview Screenshots
+name: LC Preview Screenshots
 
 on:
   workflow_dispatch:
@@ -9,6 +9,9 @@ permissions:
 jobs:
   preview:
     runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: lc
     steps:
       - uses: actions/checkout@v4
 
@@ -69,5 +72,5 @@ jobs:
       - name: Upload Screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: shots
-          path: shot-*.png
+          name: lc-shots
+          path: lc/shot-*.png

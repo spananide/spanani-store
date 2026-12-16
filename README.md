@@ -17,9 +17,9 @@
 ## Highlights
 
 **Keep apps alive**
-- **On-device refresh**: LocalDevVPN loops traffic locally so apps refresh without a computer.
+- **No VPN needed**: Runs without a local VPN app.
 - **Slot management**: Expiry countdown, slot usage bar for up to 3 active apps, and a Refresh All button.
-- **Background refresh**: Automatic background refresh toggle with reminders 24 hours before expiry.
+- **Renewal reminders**: Countdown in the app with reminders 24 hours before expiry.
 - **Home screen widget**: Shows remaining days before certificate expiry.
 
 **Find apps**
@@ -36,20 +36,22 @@
 ## Install
 
 ### Requirements
-- iPhone with iOS 17 or newer
-- Windows 10/11 PC for the installer (macOS/Linux builds of the upstream iloader exist but are not tested for spanani)
+- iPhone with iOS 17+
+- Windows 10/11 PC (Linux AppImage and `.deb` are also in Releases, less tested)
 - iTunes from apple.com (not the Microsoft Store) for the Apple device driver
 - Free Apple ID
-- LocalDevVPN from the App Store
 
-1. **Run the installer on your PC**  
-   Download `spanani-installer-setup.exe` from the [spanani-installer Releases](https://github.com/spananide/spanani-installer/releases) page and run it.
+1. **Download the installer**  
+   Download `spanani-Installer-setup.exe` from [Releases](https://github.com/spananide/spanani-store/releases/latest) and run it.
 
-2. **Connect iPhone and install**  
-   Connect your iPhone, unlock it, and tap Trust. Sign in with your Apple ID in the installer and click "Install spanani Store" (revoke an old certificate if prompted).
+2. **Connect and install**  
+   Connect your iPhone, unlock it, and tap Trust. Sign in with your free Apple ID in the installer and click Install.
 
-3. **Trust profile and enable VPN on device**  
-   On your iPhone, go to Settings > General > VPN & Device Management and trust your Apple ID certificate. Install LocalDevVPN from the App Store, turn it on, then open spanani Store and sign in.
+3. **Trust the certificate**  
+   On your iPhone, open Settings > General > VPN & Device Management and trust your Apple ID certificate. No VPN app is needed.
+
+4. **Weekly renewal**  
+   Free Apple ID certificates expire after 7 days. Run the installer again once a week to renew. The app shows a countdown and sends a reminder.
 
 <p align="center">
   <img src="docs/screenshots/installer.png" width="640" alt="spanani Installer">
@@ -62,18 +64,13 @@ Missing an app? Open **Discover**, scroll to the bottom and tap **Suggest an app
 ## FAQ
 
 <details>
-<summary>Why a VPN?</summary>
-LocalDevVPN loops traffic to the device itself so iOS accepts the install; nothing leaves the phone through it.
-</details>
-
-<details>
 <summary>Is my Apple ID safe?</summary>
 It is only sent to Apple; stored in the iOS Keychain.
 </details>
 
 <details>
 <summary>Why 7 days?</summary>
-Limit of free Apple IDs; enable auto-refresh and keep LocalDevVPN on.
+Limit of free Apple IDs. Run the installer again once a week to renew.
 </details>
 
 <details>
@@ -86,12 +83,19 @@ Yes. In the Sources tab, tap +.
 Not affiliated with, endorsed by or sponsored by Apple, SideStore, AltStore or FMHY.
 </details>
 
+## Repository layout
+
+- Repo root: the store (SideStore-based, AGPL-3.0)
+- `lc/`: the iPhone app (LiveContainer-based, AGPL-3.0, see [lc/LICENSE](lc/LICENSE))
+- `installer/`: the Windows/Linux installer (iloader-based, MIT, see [installer/LICENSE](installer/LICENSE))
+- `source/source.json`: the app catalogue
+
 ## Build from source
 
 Requires macOS with Xcode 15+ and Rustup.
 
 - Run `make build fakesign ipa` to build `SideStore.ipa`.
-- The GitHub Actions workflow `Build` builds and publishes a release on tags `v*`.
+- The GitHub Actions workflow `Release` builds the store, `lc/`, and `installer/`, and publishes a release on tags `v*`.
 - UI lives in the Swift package `SpananiUI/`.
 - Engine bridge is in `AltStore/SpananiBridge.swift`.
 - `SpananiPreview/` renders screenshots in CI.
@@ -99,7 +103,7 @@ Requires macOS with Xcode 15+ and Rustup.
 ## Credits and licence
 
 - Built on [SideStore](https://github.com/SideStore/SideStore) (AGPL-3.0), which is a fork of AltStore by Riley Testut.
-- Uses `em_proxy`, `minimuxer`, and `LocalDevVPN`.
+- Uses `em_proxy` and `minimuxer`.
 - Typography: Bricolage Grotesque (SIL OFL).
 - Licence: AGPL-3.0, see [LICENSE](LICENSE). Source of the store UI is in this repo.
 

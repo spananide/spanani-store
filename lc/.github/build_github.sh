@@ -42,8 +42,12 @@ mv ./tmp/SideStoreSupport.framework Payload/LiveContainer.app/Frameworks
 
 # download SideStore
 cd tmp
-# spanani: our own store build is the embedded engine (internal pre-release of spananide/spanani-store)
-curl -fsSL -o SideStore.ipa https://github.com/spananide/spanani-store/releases/download/lc-engine/SpananiStore.ipa
+# spanani: use the store IPA built in this workflow when provided, otherwise fall back to the released engine
+if [ -n "${STORE_IPA:-}" ] && [ -f "$STORE_IPA" ]; then
+  cp "$STORE_IPA" SideStore.ipa
+else
+  curl -fsSL -o SideStore.ipa https://github.com/spananide/spanani-store/releases/download/lc-engine/SpananiStore.ipa
+fi
 unzip SideStore.ipa
 cd ..
 
