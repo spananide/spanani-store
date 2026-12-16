@@ -39,7 +39,7 @@ enum SpananiEngine {
         }
 
         guard let testURL = URL(string: trimmed), testURL.scheme != nil else {
-            SpananiAlert.shared.message = "Invalid URL"
+            SpananiAlert.shared.message = L("Invalid URL")
             return
         }
 
@@ -49,7 +49,7 @@ enum SpananiEngine {
         c.queryItems = [URLQueryItem(name: "url", value: trimmed)]
 
         guard let url = c.url else {
-            SpananiAlert.shared.message = "Invalid URL"
+            SpananiAlert.shared.message = L("Invalid URL")
             return
         }
 
@@ -138,14 +138,14 @@ enum SpananiEngine {
 
         guard status == errSecSuccess else {
             if status == errSecItemNotFound {
-                return "No certificate found. Connect your iPhone and run spanani Installer on your PC again."
+                return L("No certificate found. Connect your iPhone and run spanani Installer on your PC again.")
             } else {
-                return "Keychain read error: \(status)"
+                return L("Keychain read error: %@", String(status))
             }
         }
 
         guard let data = item as? Data else {
-            return "The certificate in the keychain is not valid."
+            return L("The certificate in the keychain is not valid.")
         }
 
         let passwordQuery: [String: Any] = [
@@ -167,7 +167,7 @@ enum SpananiEngine {
         }
 
         guard LCUtils.getCertTeamId(withKeyData: data, password: password) != nil else {
-            return "The certificate in the keychain is not valid."
+            return L("The certificate in the keychain is not valid.")
         }
 
         LCUtils.appGroupUserDefault.set(data, forKey: "LCCertificateData")
@@ -201,7 +201,7 @@ enum SpananiEngine {
         let p12URL = Bundle.main.bundleURL.appendingPathComponent("Frameworks/SideStoreApp.framework/ALTCertificate.p12")
         guard FileManager.default.fileExists(atPath: p12URL.path),
               let data = try? Data(contentsOf: p12URL) else {
-            return "The installer did not include a certificate. Import one in Advanced > LiveContainer settings."
+            return L("The installer did not include a certificate. Import one in Advanced > LiveContainer settings.")
         }
 
         for pw in passwords {
@@ -214,7 +214,7 @@ enum SpananiEngine {
             }
         }
 
-        return "The certificate from the installer could not be opened. Import one in Advanced > LiveContainer settings."
+        return L("The certificate from the installer could not be opened. Import one in Advanced > LiveContainer settings.")
     }
 
     static func removeCertificate() {
@@ -274,8 +274,8 @@ enum SpananiEngine {
             guard remaining > 0 else { return }
 
             let content = UNMutableNotificationContent()
-            content.title = "spanani Store expires soon"
-            content.body = "Connect your iPhone to your PC and run the spanani Installer to renew it. The app stops opening on \(expiryString)."
+            content.title = L("spanani Store expires soon")
+            content.body = L("Connect your iPhone to your PC and run the spanani Installer to renew it. The app stops opening on %@.", expiryString)
             content.sound = .default
 
             let oneDaySeconds: TimeInterval = 24 * 3600

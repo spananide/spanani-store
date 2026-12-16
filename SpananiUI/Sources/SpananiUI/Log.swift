@@ -58,7 +58,7 @@ public struct LogsView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                Text(text.isEmpty ? "Nothing logged yet." : text)
+                Text(text.isEmpty ? L("Nothing logged yet.") : text)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundColor(.ink)
                     .textSelection(.enabled)
@@ -67,21 +67,21 @@ public struct LogsView: View {
             }
             .defaultScrollAnchor(.bottom)
             .background(Color.paper)
-            .navigationTitle("Logs")
+            .navigationTitle(L("Logs"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SwiftUI.Button("Done") {
+                    SwiftUI.Button(L("Done")) {
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack {
-                        SwiftUI.Button("Clear") {
+                        SwiftUI.Button(L("Clear")) {
                             SpLog.clear()
                             text = ""
                         }
-                        SwiftUI.Button("Copy") {
+                        SwiftUI.Button(L("Copy")) {
                             UIPasteboard.general.string = text
                             Haptics.selection()
                         }

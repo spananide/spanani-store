@@ -13,59 +13,59 @@ enum Formatters {
 
     static func englishDate(_ date: Date = Date()) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_GB")
-        formatter.dateFormat = "EEEE, d MMMM"
+        formatter.locale = Locale(identifier: L("en_GB"))
+        formatter.dateFormat = L("EEEE, d MMMM")
         return formatter.string(from: date)
     }
 
     static func expiryRemainingText(expiresAt: Date) -> String {
         let seconds = expiresAt.timeIntervalSinceNow
         if seconds <= 0 {
-            return "Expired"
+            return L("Expired")
         }
         let totalHours = Int(seconds) / 3600
         let days = totalHours / 24
         let remainingHours = totalHours % 24
 
         if days >= 2 {
-            return "in \(days) days"
+            return L("in %d days", days)
         } else if days == 1 {
             if remainingHours > 0 {
-                return "in 1 day \(remainingHours) h"
+                return L("in 1 day %d h", remainingHours)
             } else {
-                return "in 1 day"
+                return L("in 1 day")
             }
         } else {
-            return "in \(max(1, totalHours)) h"
+            return L("in %d h", max(1, totalHours))
         }
     }
 
     static func expiryRowText(expiresAt: Date) -> String {
         let seconds = expiresAt.timeIntervalSinceNow
         if seconds <= 0 {
-            return "Expired"
+            return L("Expired")
         }
         let totalHours = Int(seconds) / 3600
         let days = totalHours / 24
         let remainingHours = totalHours % 24
 
         if days >= 2 {
-            return "Expires in \(days) days"
+            return L("Expires in %d days", days)
         } else if days == 1 {
             if remainingHours > 0 {
-                return "Expires in 1 day \(remainingHours) h"
+                return L("Expires in 1 day %d h", remainingHours)
             } else {
-                return "Expires in 1 day"
+                return L("Expires in 1 day")
             }
         } else {
-            return "Expires in \(max(1, totalHours)) h"
+            return L("Expires in %d h", max(1, totalHours))
         }
     }
 
     static func countdownText(expiresAt: Date) -> String {
         let seconds = expiresAt.timeIntervalSinceNow
         if seconds <= 0 {
-            return "Expired"
+            return L("Expired")
         }
         let totalHours = Int(seconds) / 3600
         let days = totalHours / 24
@@ -73,12 +73,12 @@ enum Formatters {
 
         if days >= 1 {
             if remainingHours > 0 {
-                return "\(days)d \(remainingHours)h"
+                return L("%dd %dh", days, remainingHours)
             } else {
-                return "\(days)d"
+                return L("%dd", days)
             }
         } else {
-            return "\(max(1, totalHours))h"
+            return L("%dh", max(1, totalHours))
         }
     }
 
@@ -226,7 +226,7 @@ struct InstallButton: View {
     private var content: some View {
         switch state {
         case .idle:
-            Text("Get")
+            Text(L("Get"))
                 .font(.brand(fontSize, .semibold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 16)
@@ -234,7 +234,7 @@ struct InstallButton: View {
                 .background(Color.brand)
                 .clipShape(Capsule())
         case .updateAvailable:
-            Text("Update")
+            Text(L("Update"))
                 .font(.brand(fontSize, .semibold))
                 .foregroundColor(.paperSunk)
                 .padding(.horizontal, 16)
@@ -242,7 +242,7 @@ struct InstallButton: View {
                 .background(Color.accent)
                 .clipShape(Capsule())
         case .installed:
-            Text("Open")
+            Text(L("Open"))
                 .font(.brand(fontSize, .semibold))
                 .foregroundColor(.brand)
                 .padding(.horizontal, 16)
@@ -256,7 +256,7 @@ struct InstallButton: View {
         case .installing(let progress):
             installingView(progress: progress)
         case .failed:
-            Text("Retry")
+            Text(L("Retry"))
                 .font(.brand(fontSize, .semibold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 16)
@@ -271,7 +271,7 @@ struct InstallButton: View {
             if progress >= 0.99 {
                 SpinnerRing()
 
-                Text("Installing")
+                Text(L("Installing"))
                     .font(.brand(max(11, fontSize - 2), .semibold))
                     .foregroundColor(.brand)
             } else {
@@ -393,7 +393,7 @@ struct ShelfHeader: View {
 
             if let seeAll = seeAll {
                 Button(action: seeAll) {
-                    Text("See all")
+                    Text(L("See all"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.brand)
                 }
@@ -408,7 +408,7 @@ struct ShelfHeader: View {
 
 struct CommunityBadge: View {
     var body: some View {
-        Text("COMMUNITY")
+        Text(L("COMMUNITY"))
             .font(.brand(10, .semibold))
             .foregroundColor(.brand)
             .padding(.horizontal, 8)
@@ -479,10 +479,10 @@ struct SpananiTabBar: View {
     }
 
     private let tabs: [TabItem] = [
-        TabItem(title: "Discover", symbol: "", isMark: true),
-        TabItem(title: "My Apps", symbol: "square.grid.2x2.fill", isMark: false),
-        TabItem(title: "Sources", symbol: "tray.full.fill", isMark: false),
-        TabItem(title: "Settings", symbol: "gearshape.fill", isMark: false)
+        TabItem(title: L("Discover"), symbol: "", isMark: true),
+        TabItem(title: L("My Apps"), symbol: "square.grid.2x2.fill", isMark: false),
+        TabItem(title: L("Sources"), symbol: "tray.full.fill", isMark: false),
+        TabItem(title: L("Settings"), symbol: "gearshape.fill", isMark: false)
     ]
 
     var body: some View {

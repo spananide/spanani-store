@@ -28,15 +28,15 @@ struct SettingsView: View {
             refreshTick += 1
         }
         .confirmationDialog(
-            "Remove the signing certificate?",
+            L("Remove the signing certificate?"),
             isPresented: $isConfirmRemoveCertPresented,
             titleVisibility: .visible
         ) {
-            Button("Remove", role: .destructive) {
+            Button(L("Remove"), role: .destructive) {
                 SpananiEngine.removeCertificate()
                 refreshTick += 1
             }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $isLCSettingsPresented) {
             LCSettingsView()
@@ -55,7 +55,7 @@ struct SettingsView: View {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Settings")
+            Text(L("Settings"))
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
         }
@@ -66,21 +66,21 @@ struct SettingsView: View {
 
     private var signingSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Signing certificate")
+            Text(L("Signing certificate"))
                 .font(.brand(16, .semibold))
                 .foregroundColor(.inkSoft)
                 .padding(.horizontal, 20)
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("Certificate")
+                    Text(L("Certificate"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.ink)
 
                     Spacer()
 
                     statusPill(
-                        text: SpananiEngine.hasCertificate ? "Imported" : "Not imported",
+                        text: SpananiEngine.hasCertificate ? L("Imported") : L("Not imported"),
                         color: SpananiEngine.hasCertificate ? .success : .warning
                     )
                 }
@@ -93,7 +93,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
 
                     HStack {
-                        Text("Updated")
+                        Text(L("Updated"))
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.ink)
 
@@ -111,7 +111,7 @@ struct SettingsView: View {
                     .frame(height: 1)
                     .padding(.horizontal, 16)
 
-                Text("Your signing certificate comes from spanani Installer. If it's missing or expired, connect your iPhone and run spanani Installer on your PC again.")
+                Text(L("Your signing certificate comes from spanani Installer. If it's missing or expired, connect your iPhone and run spanani Installer on your PC again."))
                     .font(.system(size: 13))
                     .foregroundColor(.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +127,7 @@ struct SettingsView: View {
                         isConfirmRemoveCertPresented = true
                     } label: {
                         HStack {
-                            Text("Remove certificate")
+                            Text(L("Remove certificate"))
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundColor(.danger)
                             Spacer()
@@ -154,14 +154,14 @@ struct SettingsView: View {
 
     private var renewalSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Renewal")
+            Text(L("Renewal"))
                 .font(.brand(16, .semibold))
                 .foregroundColor(.inkSoft)
                 .padding(.horizontal, 20)
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("App expires")
+                    Text(L("App expires"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.ink)
 
@@ -174,7 +174,7 @@ struct SettingsView: View {
 
                         expiryStatusPill(for: expiry)
                     } else {
-                        Text("Unknown")
+                        Text(L("Unknown"))
                             .font(.brand(14, .semibold))
                             .foregroundColor(.inkSoft)
                     }
@@ -188,7 +188,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
 
                     VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Remind me before it expires", isOn: Binding(
+                        Toggle(L("Remind me before it expires"), isOn: Binding(
                             get: { SpananiEngine.expiryReminderEnabled },
                             set: {
                                 UserDefaults.standard.set($0, forKey: SpananiEngine.expiryReminderKey)
@@ -200,7 +200,7 @@ struct SettingsView: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.ink)
 
-                        Text("Free Apple ID apps expire after 7 days. Renew by running the installer on your PC again.")
+                        Text(L("Free Apple ID apps expire after 7 days. Renew by running the installer on your PC again."))
                             .font(.system(size: 13))
                             .foregroundColor(.inkSoft)
                     }
@@ -221,7 +221,7 @@ struct SettingsView: View {
 
     private var advancedSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Advanced")
+            Text(L("Advanced"))
                 .font(.brand(16, .semibold))
                 .foregroundColor(.inkSoft)
                 .padding(.horizontal, 20)
@@ -232,11 +232,11 @@ struct SettingsView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("LiveContainer settings")
+                            Text(L("LiveContainer settings"))
                                 .font(.brand(16, .semibold))
                                 .foregroundColor(.ink)
 
-                            Text("Containers, JIT-less diagnose, multitasking")
+                            Text(L("Containers, JIT-less diagnose, multitasking"))
                                 .font(.system(size: 13))
                                 .foregroundColor(.inkSoft)
                         }
@@ -260,7 +260,7 @@ struct SettingsView: View {
                     isTweaksPresented = true
                 } label: {
                     HStack {
-                        Text("Tweaks")
+                        Text(L("Tweaks"))
                             .font(.brand(16, .semibold))
                             .foregroundColor(.ink)
 
@@ -288,7 +288,7 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("About")
+            Text(L("About"))
                 .font(.brand(16, .semibold))
                 .foregroundColor(.inkSoft)
                 .padding(.horizontal, 20)
@@ -303,7 +303,7 @@ struct SettingsView: View {
                             .foregroundColor(.ink)
 
                         let versionString = Bundle(url: Bundle.main.bundleURL.appendingPathComponent("Frameworks/SideStoreApp.framework"))?.infoDictionary?["CFBundleShortVersionString"] as? String ?? (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
-                        Text("Version \(versionString)")
+                        Text(L("Version %@", versionString))
                             .font(.system(size: 14))
                             .foregroundColor(.inkSoft)
                     }
@@ -318,13 +318,13 @@ struct SettingsView: View {
                     .padding(.horizontal, 16)
 
                 HStack {
-                    Text("License")
+                    Text(L("License"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.ink)
 
                     Spacer()
 
-                    Text("Open source (AGPL-3.0)")
+                    Text(L("Open source (AGPL-3.0)"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.inkSoft)
                 }
@@ -337,7 +337,7 @@ struct SettingsView: View {
 
                 Button { isLogsPresented = true } label: {
                     HStack {
-                        Text("Logs")
+                        Text(L("Logs"))
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.ink)
                         Spacer()
@@ -370,7 +370,7 @@ struct SettingsView: View {
     private func expiryStatusPill(for expiry: Date) -> some View {
         let isPast = expiry <= Date()
         let days = max(1, SpananiEngine.daysUntilExpiry() ?? 0)
-        let text = isPast ? "expired" : (days == 1 ? "in 1 day" : "in \(days) days")
+        let text = isPast ? L("expired") : (days == 1 ? L("in 1 day") : L("in %d days", days))
         let color: Color = isPast ? .danger : (days >= 3 ? .success : .warning)
         return statusPill(text: text, color: color)
     }

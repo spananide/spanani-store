@@ -32,7 +32,7 @@ struct OnboardingView: View {
                         Haptics.selection()
                         onFinish()
                     } label: {
-                        Text("Skip")
+                        Text(L("Skip"))
                             .font(.brand(15, .semibold))
                             .foregroundColor(.inkSoft)
                             .padding(.vertical, 6)
@@ -78,7 +78,7 @@ struct OnboardingView: View {
                             onFinish()
                         }
                     } label: {
-                        Text(page < 2 ? "Next" : "Start")
+                        Text(page < 2 ? L("Next") : L("Start"))
                             .font(.brand(17, .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -104,11 +104,11 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 260)
 
-            Text("Welcome to spanani Store")
+            Text(L("Welcome to spanani Store"))
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
 
-            Text("Apps that aren't in the App Store, installed straight to your iPhone. Pick an app, tap Get, done.")
+            Text(L("Apps that aren't in the App Store, installed straight to your iPhone. Pick an app, tap Get, done."))
                 .font(.system(size: 17))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
@@ -126,19 +126,19 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 260)
 
-            Text(model.isLiveContainer ? "Renew once a week" : "Apps run for 7 days")
+            Text(model.isLiveContainer ? L("Renew once a week") : L("Apps run for 7 days"))
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
 
             Text(model.isLiveContainer
-                 ? "Your free Apple ID keeps spanani Store running for 7 days. Before it ends, connect your iPhone and run spanani Installer on your PC again. Your apps and data stay."
-                 : "A free Apple ID signs apps for 7 days. Refresh them in My Apps before the countdown ends and they keep working.")
+                 ? L("Your free Apple ID keeps spanani Store running for 7 days. Before it ends, connect your iPhone and run spanani Installer on your PC again. Your apps and data stay.")
+                 : L("A free Apple ID signs apps for 7 days. Refresh them in My Apps before the countdown ends and they keep working."))
                 .font(.system(size: 17))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
 
             HStack(spacing: 12) {
-                Text("Remind me before apps expire")
+                Text(L("Remind me before apps expire"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.ink)
 
@@ -170,11 +170,11 @@ struct OnboardingView: View {
     private var expiryStickerCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Next expiry")
+                Text(L("Next expiry"))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundColor(.inkSoft)
 
-                Text("7d 0h")
+                Text(L("7d 0h"))
                     .font(.brand(64, .extrabold))
                     .foregroundColor(.success)
                     .lineLimit(1)
@@ -215,12 +215,12 @@ struct OnboardingView: View {
 
     private var starterPicksPage: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Start with these")
+            Text(L("Start with these"))
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
                 .padding(.top, 16)
 
-            Text("Three picks to try first. You can install more anytime.")
+            Text(L("Three picks to try first. You can install more anytime."))
                 .font(.system(size: 17))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
@@ -230,7 +230,7 @@ struct OnboardingView: View {
                     ProgressView()
                         .tint(.brand)
 
-                    Text("Loading apps…")
+                    Text(L("Loading apps…"))
                         .font(.system(size: 15))
                         .foregroundColor(.inkSoft)
                 }

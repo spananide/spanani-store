@@ -69,12 +69,12 @@ struct SubmitSheet: View {
                         .foregroundColor(.success)
                         .padding(.top, 36)
 
-                    Text("Thanks! We will have a look.")
+                    Text(L("Thanks! We will have a look."))
                         .font(.brand(24, .extrabold))
                         .foregroundColor(.ink)
                         .multilineTextAlignment(.center)
 
-                    Text("Your app suggestion has been submitted. We check every file before it goes live.")
+                    Text(L("Your app suggestion has been submitted. We check every file before it goes live."))
                         .font(.system(size: 14))
                         .foregroundColor(.inkSoft)
                         .multilineTextAlignment(.center)
@@ -93,7 +93,7 @@ struct SubmitSheet: View {
                 dismiss()
                 model.resetSubmit()
             } label: {
-                Text("Close")
+                Text(L("Close"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -139,7 +139,7 @@ struct SubmitSheet: View {
 
     private var submissionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your suggestions")
+            Text(L("Your suggestions"))
                 .font(.brand(16, .semibold))
                 .foregroundColor(.inkSoft)
 
@@ -220,11 +220,11 @@ struct SubmitSheet: View {
     private func submissionPillInfo(for status: String) -> (label: String, color: Color) {
         switch status {
         case "added":
-            return ("Added", .success)
+            return (L("Added"), .success)
         case "declined":
-            return ("Declined", .danger)
+            return (L("Declined"), .danger)
         default:
-            return ("Pending", .warning)
+            return (L("Pending"), .warning)
         }
     }
 
@@ -233,7 +233,7 @@ struct SubmitSheet: View {
     private var headerView: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Suggest an app")
+                Text(L("Suggest an app"))
                     .font(.brand(28, .extrabold))
                     .foregroundColor(.ink)
 
@@ -258,7 +258,7 @@ struct SubmitSheet: View {
                 .opacity(isUploading ? 0 : 1)
             }
 
-            Text("Send us an .ipa you would like to see in the store. We check every file before it goes live.")
+            Text(L("Send us an .ipa you would like to see in the store. We check every file before it goes live."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(2)
@@ -296,7 +296,7 @@ struct SubmitSheet: View {
                 Button {
                     isImporterPresented = true
                 } label: {
-                    Text("Change")
+                    Text(L("Change"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.brand)
                         .padding(.horizontal, 12)
@@ -323,11 +323,11 @@ struct SubmitSheet: View {
                         .font(.system(size: 28, weight: .semibold))
                         .foregroundColor(.brand)
 
-                    Text("Choose file")
+                    Text(L("Choose file"))
                         .font(.brand(16, .semibold))
                         .foregroundColor(.ink)
 
-                    Text("Tap to browse files")
+                    Text(L("Tap to browse files"))
                         .font(.system(size: 13))
                         .foregroundColor(.inkSoft)
                 }
@@ -349,7 +349,7 @@ struct SubmitSheet: View {
 
     private var textFieldsSection: some View {
         VStack(spacing: 12) {
-            TextField("App name (optional)", text: $appName)
+            TextField(L("App name (optional)"), text: $appName)
                 .font(.system(size: 15))
                 .foregroundColor(.ink)
                 .autocorrectionDisabled(true)
@@ -369,7 +369,7 @@ struct SubmitSheet: View {
                 }
 
             VStack(alignment: .trailing, spacing: 4) {
-                TextField("Note (optional)", text: $note, axis: .vertical)
+                TextField(L("Note (optional)"), text: $note, axis: .vertical)
                     .font(.system(size: 15))
                     .foregroundColor(.ink)
                     .lineLimit(3...6)
@@ -408,7 +408,7 @@ struct SubmitSheet: View {
                 .foregroundColor(.inkSoft)
                 .padding(.top, 2)
 
-            Text("Only send apps you are allowed to share. Cracked or paid apps are declined. Accepted apps appear as Community apps, not made or checked by spanani.de beyond a basic review.")
+            Text(L("Only send apps you are allowed to share. Cracked or paid apps are declined. Accepted apps appear as Community apps, not made or checked by spanani.de beyond a basic review."))
                 .font(.system(size: 13))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
@@ -451,7 +451,7 @@ struct SubmitSheet: View {
             HStack(spacing: 8) {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                Text("Uploading ... \(Int(progress * 100)) %")
+                Text(L("Uploading ... %d %%", Int(progress * 100)))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
             }
@@ -465,7 +465,7 @@ struct SubmitSheet: View {
                 localError = nil
                 model.submit(fileURL: fileURL, appName: appName, note: note)
             } label: {
-                Text("Send")
+                Text(L("Send"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -494,7 +494,7 @@ struct SubmitSheet: View {
             }
 
             guard url.pathExtension.lowercased() == "ipa" else {
-                localError = "The selected file must be an .ipa file."
+                localError = L("The selected file must be an .ipa file.")
                 Haptics.notify(.error)
                 return
             }
@@ -509,7 +509,7 @@ struct SubmitSheet: View {
             }
 
             if size > 104_857_600 {
-                localError = "The file exceeds the 100 MB limit."
+                localError = L("The file exceeds the 100 MB limit.")
                 Haptics.notify(.error)
                 return
             }

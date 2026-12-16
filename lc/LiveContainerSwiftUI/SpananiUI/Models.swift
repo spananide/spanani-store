@@ -223,3 +223,86 @@ public struct AccountInfo: Equatable {
         self.widgetsReady = widgetsReady
     }
 }
+
+public struct SubmissionRecord: Codable, Identifiable, Equatable {
+    public let id: String
+    public let appName: String
+    public let date: Date
+    public var status: String // pending|added|declined
+    public var bundleId: String?
+
+    public init(
+        id: String,
+        appName: String,
+        date: Date,
+        status: String,
+        bundleId: String? = nil
+    ) {
+        self.id = id
+        self.appName = appName
+        self.date = date
+        self.status = status
+        self.bundleId = bundleId
+    }
+}
+
+public struct WishItem: Codable, Identifiable, Equatable {
+    public let id: String
+    public let name: String
+    public var votes: Int
+    public let status: String
+    public let bundleId: String?
+
+    public init(
+        id: String,
+        name: String,
+        votes: Int,
+        status: String,
+        bundleId: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.votes = votes
+        self.status = status
+        self.bundleId = bundleId
+    }
+}
+
+public struct SizeWarning: Identifiable {
+    public let id = UUID()
+    public let app: StoreItem
+    public let needed: Int64
+    public let free: Int64?
+    public let notEnoughSpace: Bool
+
+    public init(
+        app: StoreItem,
+        needed: Int64,
+        free: Int64?,
+        notEnoughSpace: Bool
+    ) {
+        self.app = app
+        self.needed = needed
+        self.free = free
+        self.notEnoughSpace = notEnoughSpace
+    }
+}
+
+public struct SpCollection: Identifiable, Equatable {
+    public let id: String
+    public let title: String
+    public let subtitle: String
+    public let appIDs: [String]
+
+    public init(
+        id: String,
+        title: String,
+        subtitle: String,
+        appIDs: [String]
+    ) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.appIDs = appIDs
+    }
+}

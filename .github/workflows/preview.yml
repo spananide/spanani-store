@@ -76,6 +76,8 @@ jobs:
           shot shot-wishlist.png -tab 0 -wishlist 1 -wishes 1
           shot shot-size.png -tab 0 -sizeWarning 1
           shot shot-collections.png -tab 0 -scroll collections
+          shot shot-de-discover.png -tab 0 -AppleLanguages "(de)" -AppleLocale de_DE
+          shot shot-de-myapps.png -tab 1 -expires 75 -AppleLanguages "(de)" -AppleLocale de_DE
           xcrun simctl ui $UDID appearance light
           shot shot-light-discover.png -tab 0
           shot shot-light-myapps.png -tab 1 -expires 75

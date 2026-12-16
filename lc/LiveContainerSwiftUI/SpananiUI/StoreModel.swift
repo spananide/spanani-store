@@ -63,6 +63,18 @@ public final class StoreModel: ObservableObject {
     @Published public var storeExpiresAt: Date? = nil
     @Published public var storeVersion: String = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
     @Published public var latestStoreVersion: String? = nil
+    @Published public var submissions: [SubmissionRecord] = [] {
+        didSet { saveSubmissions() }
+    }
+    @Published public var wishes: [WishItem] = []
+    @Published public var votedWishes: Set<String> = [] {
+        didSet {
+            UserDefaults.standard.set(Array(votedWishes), forKey: "spanani.votedWishes")
+        }
+    }
+    @Published public var sizeWarning: SizeWarning? = nil
+    @Published public var collections: [SpCollection] = []
+    private var confirmedSizeIDs: Set<String> = []
     private var toastToken = UUID()
     private var ipaKnownIDs: Set<String>?                // ids present before an .ipa install started
 
@@ -118,6 +130,14 @@ public final class StoreModel: ObservableObject {
     @Published public var submitState: SubmitState = .idle
 
     private static let submitEndpoint = URL(string: "https://store-api.spanani.de/submit")!
+    private static let statusEndpoint = URL(string: "https://store-api.spanani.de/status")!
+    private static let requestsEndpoint = URL(string: "https://store-api.spanani.de/requests")!
+    private static let configureImageCache: Void = {
+        URLCache.shared = URLCache(
+            memoryCapacity: 50 * 1024 * 1024,
+            diskCapacity: 300 * 1024 * 1024
+        )
+    }()
 
     public var actions: StoreActions?
 
@@ -126,17 +146,22 @@ public final class StoreModel: ObservableObject {
         installed: [InstalledItem] = [],
         sources: [SpSourceItem] = [],
         changes: [ChangeItem] = [],
+        collections: [SpCollection] = [],
         account: AccountInfo = AccountInfo(),
         activeLimit: Int = 3,
         favorites: Set<String>? = nil,
+        submissions: [SubmissionRecord]? = nil,
+        votedWishes: Set<String>? = nil,
         autoRefreshEnabled: Bool = true,
         remindersEnabled: Bool? = nil,
         actions: StoreActions? = nil
     ) {
+        _ = Self.configureImageCache
         self.apps = apps
         self.installed = installed
         self.sources = sources
         self.changes = changes
+        self.collections = collections
         self.account = account
         self.installStates = [:]
         self.refreshProgress = nil
@@ -154,6 +179,22 @@ public final class StoreModel: ObservableObject {
         } else {
             let stored = UserDefaults.standard.stringArray(forKey: "spanani.favorites") ?? []
             self.favorites = Set(stored)
+        }
+
+        if let submissions = submissions {
+            self.submissions = submissions
+        } else if let data = UserDefaults.standard.data(forKey: "spanani.submissions"),
+                  let decoded = try? JSONDecoder().decode([SubmissionRecord].self, from: data) {
+            self.submissions = decoded
+        } else {
+            self.submissions = []
+        }
+
+        if let votedWishes = votedWishes {
+            self.votedWishes = votedWishes
+        } else {
+            let stored = UserDefaults.standard.stringArray(forKey: "spanani.votedWishes") ?? []
+            self.votedWishes = Set(stored)
         }
 
         if let remindersEnabled = remindersEnabled {
@@ -240,6 +281,11 @@ public final class StoreModel: ObservableObject {
         apps.filter { $0.category == category }
     }
 
+    public func apps(in collection: SpCollection) -> [StoreItem] {
+        let byID = Dictionary(apps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return collection.appIDs.compactMap { byID[$0] }
+    }
+
     public var recent: [StoreItem] {
         Array(apps.prefix(6))
     }
@@ -284,8 +330,8 @@ public final class StoreModel: ObservableObject {
             remindersEnabled = result
             UserDefaults.standard.set(result, forKey: "spanani.reminders")
             if result != on {
-                let message = "Notifications are turned off for this app. Enable them in iOS Settings."
-                SpLog.add("Notice: \(message)")
+                let message = L("Notifications are turned off for this app. Enable them in iOS Settings.")
+                SpLog.add("Notice: Notifications are turned off for this app. Enable them in iOS Settings.")
                 lastError = message
             }
         }
@@ -381,7 +427,43 @@ public final class StoreModel: ObservableObject {
         return .idle
     }
 
+    public static func freeSpace() -> Int64? {
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
+    }
+
     public func install(_ app: StoreItem) {
+        let isUpdate = installed.contains { $0.id == app.id }
+        let needed = app.sizeBytes * 2
+        let free = Self.freeSpace()
+        let notEnoughSpace = free.map { needed > $0 } ?? false
+        let isBigApp = !isUpdate && app.sizeBytes > Int64(500 * 1024 * 1024)
+
+        if (isBigApp || notEnoughSpace) && !confirmedSizeIDs.contains(app.id) {
+            sizeWarning = SizeWarning(
+                app: app,
+                needed: needed,
+                free: free,
+                notEnoughSpace: notEnoughSpace
+            )
+            return
+        }
+        startInstall(app)
+    }
+
+    public func confirmSizeWarning() {
+        guard let warning = sizeWarning else { return }
+        confirmedSizeIDs.insert(warning.app.id)
+        sizeWarning = nil
+        startInstall(warning.app)
+    }
+
+    public func cancelSizeWarning() {
+        sizeWarning = nil
+    }
+
+    private func startInstall(_ app: StoreItem) {
         installStates[app.id] = .installing(progress: 0.0)
         SpLog.add("Install start: \(app.name) \(app.versionString)")
         Haptics.impact(.medium)
@@ -619,7 +701,7 @@ public final class StoreModel: ObservableObject {
                 throw NSError(
                     domain: "SpananiUI",
                     code: 400,
-                    userInfo: [NSLocalizedDescriptionKey: "Invalid URL. Enter a complete address."]
+                    userInfo: [NSLocalizedDescriptionKey: L("Invalid URL. Enter a complete address.")]
                 )
             }
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -714,7 +796,7 @@ public final class StoreModel: ObservableObject {
             }
 
             guard fileURL.pathExtension.lowercased() == "ipa" else {
-                self.submitState = .failed("The file must be an .ipa file.")
+                self.submitState = .failed(L("The file must be an .ipa file."))
                 Haptics.notify(.error)
                 return
             }
@@ -727,7 +809,7 @@ public final class StoreModel: ObservableObject {
                       let size = attrs[.size] as? Int64 {
                 fileSize = size
             } else {
-                self.submitState = .failed("Could not determine file size.")
+                self.submitState = .failed(L("Could not determine file size."))
                 Haptics.notify(.error)
                 return
             }
@@ -736,13 +818,13 @@ public final class StoreModel: ObservableObject {
             let maxSize: Int64 = 104_857_600
 
             guard fileSize >= minSize else {
-                self.submitState = .failed("The file is too small (minimum 1 KB).")
+                self.submitState = .failed(L("The file is too small (minimum 1 KB)."))
                 Haptics.notify(.error)
                 return
             }
 
             guard fileSize <= maxSize else {
-                self.submitState = .failed("The file exceeds the 100 MB limit.")
+                self.submitState = .failed(L("The file exceeds the 100 MB limit."))
                 Haptics.notify(.error)
                 return
             }
@@ -788,12 +870,31 @@ public final class StoreModel: ObservableObject {
                 )
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    self.submitState = .failed("Upload failed. Check your connection and try again.")
+                    self.submitState = .failed(L("Upload failed. Check your connection and try again."))
                     Haptics.notify(.error)
                     return
                 }
 
                 if httpResponse.statusCode == 200 {
+                    struct SubmitResponse: Decodable {
+                        let id: String?
+                    }
+                    if let decoded = try? JSONDecoder().decode(SubmitResponse.self, from: data),
+                       let id = decoded.id,
+                       !id.isEmpty {
+                        let displayName = trimmedAppName.isEmpty
+                            ? fileURL.deletingPathExtension().lastPathComponent
+                            : trimmedAppName
+                        let record = SubmissionRecord(
+                            id: id,
+                            appName: displayName,
+                            date: Date(),
+                            status: "pending",
+                            bundleId: nil
+                        )
+                        self.submissions.insert(record, at: 0)
+                        SpLog.add("Submit done: \(displayName) (\(id))")
+                    }
                     self.submitState = .done
                     Haptics.notify(.success)
                 } else {
@@ -806,13 +907,13 @@ public final class StoreModel: ObservableObject {
                        !serverError.isEmpty {
                         errorMessage = serverError
                     } else {
-                        errorMessage = "Upload failed. Check your connection and try again."
+                        errorMessage = L("Upload failed. Check your connection and try again.")
                     }
                     self.submitState = .failed(errorMessage)
                     Haptics.notify(.error)
                 }
             } catch {
-                self.submitState = .failed("Upload failed. Check your connection and try again.")
+                self.submitState = .failed(L("Upload failed. Check your connection and try again."))
                 Haptics.notify(.error)
             }
         }
@@ -820,6 +921,182 @@ public final class StoreModel: ObservableObject {
 
     public func resetSubmit() {
         submitState = .idle
+    }
+
+    private func saveSubmissions() {
+        if let data = try? JSONEncoder().encode(submissions) {
+            UserDefaults.standard.set(data, forKey: "spanani.submissions")
+        }
+    }
+
+    public func refreshSubmissionStatus() async {
+        guard !submissions.isEmpty else { return }
+        let ids = Array(submissions.prefix(50)).map(\.id).joined(separator: ",")
+        guard var components = URLComponents(url: Self.statusEndpoint, resolvingAgainstBaseURL: false) else { return }
+        components.queryItems = [URLQueryItem(name: "ids", value: ids)]
+        guard let url = components.url else { return }
+
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                SpLog.add("Submission status failed: HTTP \(code)")
+                return
+            }
+            struct StatusEntry: Decodable {
+                let id: String
+                let status: String
+                let appName: String?
+                let bundleId: String?
+            }
+            struct StatusResponse: Decodable {
+                let items: [StatusEntry]
+            }
+            let decoded = try JSONDecoder().decode(StatusResponse.self, from: data)
+            let byID = Dictionary(decoded.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            var updated = submissions
+            for index in updated.indices {
+                if let entry = byID[updated[index].id] {
+                    updated[index].status = entry.status
+                    updated[index].bundleId = entry.bundleId
+                }
+            }
+            if updated != submissions {
+                submissions = updated
+            }
+        } catch {
+            if !Self.isCancellation(error) {
+                SpLog.add("Submission status failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    public func loadWishes() async {
+        guard !UserDefaults.standard.bool(forKey: "wishes") else { return }
+        var request = URLRequest(url: Self.requestsEndpoint)
+        request.timeoutInterval = 15
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                SpLog.add("Load wishes failed: HTTP \(code)")
+                return
+            }
+            struct RequestsResponse: Decodable {
+                let items: [WishItem]
+            }
+            let decoded = try JSONDecoder().decode(RequestsResponse.self, from: data)
+            wishes = decoded.items.sorted { $0.votes > $1.votes }
+        } catch {
+            if !Self.isCancellation(error) {
+                SpLog.add("Load wishes failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    public func addWish(_ name: String) async -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var request = URLRequest(url: Self.requestsEndpoint)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        struct AddWishBody: Encodable {
+            let name: String
+        }
+        guard let body = try? JSONEncoder().encode(AddWishBody(name: trimmed)) else {
+            return L("Invalid request.")
+        }
+        request.httpBody = body
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                return L("Could not reach server.")
+            }
+            if (200...299).contains(http.statusCode) {
+                struct AddWishResponse: Decodable {
+                    let item: WishItem
+                    let existed: Bool?
+                }
+                let decoded = try JSONDecoder().decode(AddWishResponse.self, from: data)
+                if let idx = wishes.firstIndex(where: { $0.id == decoded.item.id }) {
+                    wishes[idx] = decoded.item
+                } else {
+                    wishes.append(decoded.item)
+                }
+                votedWishes.insert(decoded.item.id)
+                wishes.sort { $0.votes > $1.votes }
+                SpLog.add("Wish submitted: \(decoded.item.name)")
+                return nil
+            } else {
+                struct ErrorResponse: Decodable {
+                    let error: String?
+                }
+                if let decoded = try? JSONDecoder().decode(ErrorResponse.self, from: data),
+                   let message = decoded.error,
+                   !message.isEmpty {
+                    return message
+                }
+                return L("Could not add wish (HTTP %d).", http.statusCode)
+            }
+        } catch {
+            if !Self.isCancellation(error) {
+                SpLog.add("Add wish failed: \(error.localizedDescription)")
+            }
+            return L("Could not connect. Try again.")
+        }
+    }
+
+    public func vote(_ item: WishItem) async {
+        guard !votedWishes.contains(item.id) else { return }
+        guard let idx = wishes.firstIndex(where: { $0.id == item.id }) else { return }
+
+        let previousVotes = wishes[idx].votes
+        votedWishes.insert(item.id)
+        wishes[idx].votes = previousVotes + 1
+
+        let voteURL = Self.requestsEndpoint
+            .appendingPathComponent(item.id)
+            .appendingPathComponent("vote")
+        var request = URLRequest(url: voteURL)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                votedWishes.remove(item.id)
+                if let currentIdx = wishes.firstIndex(where: { $0.id == item.id }) {
+                    wishes[currentIdx].votes = previousVotes
+                }
+                SpLog.add("Vote failed for \(item.name): HTTP \(code)")
+                return
+            }
+            struct VoteResponse: Decodable {
+                let item: WishItem
+                let voted: Bool?
+            }
+            let decoded = try JSONDecoder().decode(VoteResponse.self, from: data)
+            if let currentIdx = wishes.firstIndex(where: { $0.id == decoded.item.id }) {
+                wishes[currentIdx] = decoded.item
+            }
+            SpLog.add("Wish voted: \(decoded.item.name)")
+        } catch {
+            votedWishes.remove(item.id)
+            if let currentIdx = wishes.firstIndex(where: { $0.id == item.id }) {
+                wishes[currentIdx].votes = previousVotes
+            }
+            if !Self.isCancellation(error) {
+                SpLog.add("Vote failed for \(item.name): \(error.localizedDescription)")
+            }
+        }
     }
 }
 

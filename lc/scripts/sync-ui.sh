@@ -13,5 +13,5 @@ for f in "$SRC"/*.swift; do
     [ "$name" = "SettingsView.swift" ] && continue
     cp "$f" "$DST/$name"
 done
-cp "$SRC"/Resources/* "$DST/Resources/"
+cp -R "$SRC"/Resources/. "$DST/Resources/"
 echo "synced from $(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo '?')"

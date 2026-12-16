@@ -90,18 +90,39 @@ public struct SpananiRoot: View {
                 .presentationDragIndicator(.visible)
         }
         .alert(
-            "Something went wrong",
+            L("Something went wrong"),
             isPresented: Binding(
                 get: { model.lastError != nil },
                 set: { if !$0 { model.lastError = nil } }
             )
         ) {
-            Button("OK") {
+            Button(L("OK")) {
                 model.lastError = nil
             }
         } message: {
             if let error = model.lastError {
                 Text(error)
+            }
+        }
+        .alert(
+            model.sizeWarning?.notEnoughSpace == true ? L("Not enough space") : L("Big app"),
+            isPresented: Binding(
+                get: { model.sizeWarning != nil },
+                set: { if !$0 { model.cancelSizeWarning() } }
+            ),
+            presenting: model.sizeWarning
+        ) { _ in
+            SwiftUI.Button(L("Install anyway")) {
+                model.confirmSizeWarning()
+            }
+            SwiftUI.Button(L("Cancel"), role: .cancel) {
+                model.cancelSizeWarning()
+            }
+        } message: { warning in
+            if let free = warning.free {
+                Text(L("%@ needs about %@. You have %@ free.", warning.app.name, Formatters.fileSize(warning.needed), Formatters.fileSize(free)))
+            } else {
+                Text(L("%@ needs about %@.", warning.app.name, Formatters.fileSize(warning.needed)))
             }
         }
     }
@@ -172,12 +193,12 @@ private struct InstallToastCard: View {
             )
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(item.name) is ready")
+                Text(L("%@ is ready", item.name))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.ink)
                     .lineLimit(1)
 
-                Text("Installed on your iPhone")
+                Text(L("Installed on your iPhone"))
                     .font(.system(size: 13))
                     .foregroundColor(.inkSoft)
             }
@@ -185,7 +206,7 @@ private struct InstallToastCard: View {
             Spacer(minLength: 8)
 
             SwiftUI.Button(action: onView) {
-                Text("View")
+                Text(L("View"))
                     .font(.brand(15, .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 16)

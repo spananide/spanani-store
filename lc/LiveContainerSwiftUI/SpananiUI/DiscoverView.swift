@@ -13,6 +13,9 @@ struct DiscoverView: View {
     var onNavigateToTab: ((Int) -> Void)? = nil
 
     @State private var searchText: String = ""
+    @State private var searchCategory: String? = nil
+    @State private var searchMaxBytes: Int64? = nil
+    @State private var searchSource: String? = nil
     @State private var filter: String = UserDefaults.standard.string(forKey: "filter") ?? "For you"
     @State private var activeCategory: CategoryRef?
     @State private var showChanges: Bool = false
@@ -22,6 +25,7 @@ struct DiscoverView: View {
     @State private var pendingIPAURL: URL? = nil
     @State private var pendingIPAName: String = ""
     @State private var isSubmitPresented: Bool = false
+    @State private var isWishListPresented: Bool = UserDefaults.standard.bool(forKey: "wishlist")
     @State private var hasHandledInitialSubmit: Bool = false
 
     init(
@@ -77,12 +81,46 @@ struct DiscoverView: View {
     }
 
     private var filteredApps: [StoreItem] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return [] }
         return model.apps.filter { app in
-            app.name.lowercased().contains(query)
-                || app.subtitle.lowercased().contains(query)
-                || app.developer.lowercased().contains(query)
+            let matchesQuery = app.name.localizedCaseInsensitiveContains(query)
+                || app.subtitle.localizedCaseInsensitiveContains(query)
+                || app.developer.localizedCaseInsensitiveContains(query)
+                || app.description.localizedCaseInsensitiveContains(query)
+                || app.category.localizedCaseInsensitiveContains(query)
+            guard matchesQuery else { return false }
+
+            if let cat = searchCategory, app.category != cat {
+                return false
+            }
+            if let maxBytes = searchMaxBytes, app.sizeBytes >= maxBytes {
+                return false
+            }
+            if let source = searchSource {
+                if source == "Community" && !app.isCommunity {
+                    return false
+                }
+                if source == "spanani" && app.isCommunity {
+                    return false
+                }
+            }
+            return true
+        }
+    }
+
+    private var hasActiveSearchFilter: Bool {
+        searchCategory != nil || searchMaxBytes != nil || searchSource != nil
+    }
+
+    private var sizeFilterLabel: String {
+        switch searchMaxBytes {
+        case Int64(100 * 1024 * 1024):
+            return L("Under 100 MB")
+        case Int64(500 * 1024 * 1024):
+            return L("Under 500 MB")
+        default:
+            return L("Size")
         }
     }
 
@@ -100,7 +138,14 @@ struct DiscoverView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
                 headerSection
-                searchAndIPARow
+
+                VStack(alignment: .leading, spacing: 10) {
+                    searchAndIPARow
+
+                    if isSearching {
+                        searchFiltersRow
+                    }
+                }
 
                 if let progress = model.ipaProgress {
                     ipaProgressBanner(progress: progress)
@@ -143,19 +188,23 @@ struct DiscoverView: View {
             handleFileImporter(result: result)
         }
         .confirmationDialog(
-            "Install \(pendingIPAName)?",
+            L("Install %@?", pendingIPAName),
             isPresented: $isConfirmInstallPresented,
             titleVisibility: .visible
         ) {
-            Button("Install") {
+            Button(L("Install")) {
                 if let url = pendingIPAURL {
                     model.installIPA(url)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $isSubmitPresented) {
             SubmitSheet()
+                .environmentObject(model)
+        }
+        .sheet(isPresented: $isWishListPresented) {
+            WishListView()
                 .environmentObject(model)
         }
         .sheet(item: $activeCategory) { cat in
@@ -165,6 +214,17 @@ struct DiscoverView: View {
         .sheet(isPresented: $showChanges) {
             ChangesListView()
                 .environmentObject(model)
+        }
+        .onChange(of: isSearching) { wasSearching, nowSearching in
+            if !wasSearching && nowSearching {
+                if model.categories.contains(filter) {
+                    searchCategory = filter
+                }
+            } else if !nowSearching {
+                searchCategory = nil
+                searchMaxBytes = nil
+                searchSource = nil
+            }
         }
         .onAppear {
             if initialSubmit && !hasHandledInitialSubmit {
@@ -184,7 +244,7 @@ struct DiscoverView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(.inkSoft)
 
-                Text("Discover")
+                Text(L("Discover"))
                     .font(.brand(34, .extrabold))
                     .foregroundColor(.ink)
             }
@@ -205,7 +265,7 @@ struct DiscoverView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.inkSoft)
 
-                TextField("Search apps", text: $searchText)
+                TextField(L("Search apps"), text: $searchText)
                     .font(.system(size: 15))
                     .foregroundColor(.ink)
                     .autocorrectionDisabled(true)
@@ -219,7 +279,7 @@ struct DiscoverView: View {
                             .foregroundColor(.inkFaint)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Clear search")
+                    .accessibilityLabel(L("Clear search"))
                 }
             }
             .padding(.horizontal, 14)
@@ -242,9 +302,111 @@ struct DiscoverView: View {
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Install IPA")
+            .accessibilityLabel(L("Install IPA"))
         }
         .padding(.horizontal, 20)
+    }
+
+    private var searchFiltersRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Menu {
+                    SwiftUI.Button(L("All")) {
+                        Haptics.selection()
+                        searchCategory = nil
+                    }
+                    ForEach(model.categories, id: \.self) { category in
+                        SwiftUI.Button(L(category)) {
+                            Haptics.selection()
+                            searchCategory = category
+                        }
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: searchCategory.map { L($0) } ?? L("Category"),
+                        isSelected: searchCategory != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                Menu {
+                    SwiftUI.Button(L("Any")) {
+                        Haptics.selection()
+                        searchMaxBytes = nil
+                    }
+                    SwiftUI.Button(L("Under 100 MB")) {
+                        Haptics.selection()
+                        searchMaxBytes = Int64(100 * 1024 * 1024)
+                    }
+                    SwiftUI.Button(L("Under 500 MB")) {
+                        Haptics.selection()
+                        searchMaxBytes = Int64(500 * 1024 * 1024)
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: sizeFilterLabel,
+                        isSelected: searchMaxBytes != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                Menu {
+                    SwiftUI.Button(L("All")) {
+                        Haptics.selection()
+                        searchSource = nil
+                    }
+                    SwiftUI.Button("spanani") {
+                        Haptics.selection()
+                        searchSource = "spanani"
+                    }
+                    SwiftUI.Button(L("Community")) {
+                        Haptics.selection()
+                        searchSource = "Community"
+                    }
+                } label: {
+                    searchFilterChipLabel(
+                        title: searchSource.map { $0 == "spanani" ? $0 : L($0) } ?? L("Source"),
+                        isSelected: searchSource != nil
+                    )
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+
+                if hasActiveSearchFilter {
+                    SwiftUI.Button {
+                        Haptics.selection()
+                        searchCategory = nil
+                        searchMaxBytes = nil
+                        searchSource = nil
+                    } label: {
+                        Text(L("Clear"))
+                            .font(.brand(14, .semibold))
+                            .foregroundColor(.brand)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 1)
+        }
+    }
+
+    private func searchFilterChipLabel(title: String, isSelected: Bool) -> some View {
+        Text(title)
+            .font(.brand(14, .semibold))
+            .foregroundColor(isSelected ? .white : .inkSoft)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(isSelected ? Color.brand : Color.paperRaised)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(isSelected ? Color.clear : Color.paperSunk, lineWidth: 1)
+            )
     }
 
     // MARK: - IPA Progress Banner
@@ -253,7 +415,7 @@ struct DiscoverView: View {
         VStack(alignment: .leading, spacing: 8) {
             if progress >= 0.99 {
                 HStack {
-                    Text("Installing \(model.ipaName ?? "IPA")…")
+                    Text(L("Installing %@…", model.ipaName ?? "IPA"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.brand)
                     Spacer()
@@ -263,7 +425,7 @@ struct DiscoverView: View {
                 }
             } else {
                 HStack {
-                    Text("Installing \(model.ipaName ?? "IPA") · \(Int(progress * 100)) %")
+                    Text(L("Installing %@ · %d %%", model.ipaName ?? "IPA", Int(progress * 100)))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.brand)
                     Spacer()
@@ -289,7 +451,7 @@ struct DiscoverView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(filterOptions, id: \.self) { option in
-                    CategoryChip(title: option, isSelected: filter == option) {
+                    CategoryChip(title: L(option), isSelected: filter == option) {
                         guard filter != option else { return }
                         Haptics.selection()
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
@@ -314,7 +476,7 @@ struct DiscoverView: View {
                     .fill(Color.accent)
                     .frame(width: 8, height: 8)
 
-                Text(count == 1 ? "1 update available" : "\(count) updates available")
+                Text(count == 1 ? L("1 update available") : L("%d updates available", count))
                     .font(.brand(15, .semibold))
                     .foregroundColor(.ink)
 
@@ -341,11 +503,11 @@ struct DiscoverView: View {
     private var filteredListSection: some View {
         let list = appsForSelectedFilter
         return VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: filter, count: list.count)
+            SectionHeader(title: L(filter), count: list.count)
                 .padding(.horizontal, 20)
 
             if list.isEmpty {
-                Text("Nothing here yet")
+                Text(L("Nothing here yet"))
                     .font(.system(size: 14))
                     .foregroundColor(.inkSoft)
                     .padding(.horizontal, 20)
@@ -373,7 +535,10 @@ struct DiscoverView: View {
                 topPicksSection
             }
 
-            // 2. Favourites Row
+            // 2. Collections Shelves
+            collectionsShelves
+
+            // 3. Favourites Row
             if !model.favoriteApps.isEmpty {
                 favoritesSection
             }
@@ -408,7 +573,7 @@ struct DiscoverView: View {
 
     private var topPicksSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfHeader(title: "Top picks")
+            ShelfHeader(title: L("Top picks"))
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -431,11 +596,51 @@ struct DiscoverView: View {
         }
     }
 
+    // MARK: - 2. Collections Shelves
+
+    @ViewBuilder
+    private var collectionsShelves: some View {
+        let visibleCollections = model.collections.filter { model.apps(in: $0).count >= 2 }
+        if !visibleCollections.isEmpty {
+            VStack(alignment: .leading, spacing: 28) {
+                ForEach(visibleCollections) { collection in
+                    let collectionApps = model.apps(in: collection)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(collection.title)
+                                .font(.brand(22, .extrabold))
+                                .foregroundColor(.ink)
+
+                            if !collection.subtitle.isEmpty {
+                                Text(collection.subtitle)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.inkSoft)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 14) {
+                                ForEach(collectionApps) { app in
+                                    ShelfCard(app: app) {
+                                        selectedApp = app
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                    }
+                }
+            }
+            .id("collections")
+        }
+    }
+
     // MARK: - 3. Because You Got Shelf
 
     private func becauseYouGotSection(source: InstalledItem, apps: [StoreItem]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfHeader(title: "Because you got \(source.name)")
+            ShelfHeader(title: L("Because you got %@", source.name))
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -455,7 +660,7 @@ struct DiscoverView: View {
 
     private var favoritesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Favourites", count: model.favoriteApps.count)
+            SectionHeader(title: L("Favourites"), count: model.favoriteApps.count)
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -484,7 +689,7 @@ struct DiscoverView: View {
                             Button {
                                 model.toggleFavorite(app.id)
                             } label: {
-                                Label("Remove from Favourites", systemImage: "star.slash")
+                                Label(L("Remove from Favourites"), systemImage: "star.slash")
                             }
                         }
                     }
@@ -498,7 +703,7 @@ struct DiscoverView: View {
 
     private var newAndUpdatedShelf: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfHeader(title: "New & Updated")
+            ShelfHeader(title: L("New & Updated"))
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -521,6 +726,46 @@ struct DiscoverView: View {
         }
     }
 
+    // MARK: - 2. Collections Shelves
+
+    @ViewBuilder
+    private var collectionsShelves: some View {
+        let visibleCollections = model.collections.filter { model.apps(in: $0).count >= 2 }
+        if !visibleCollections.isEmpty {
+            VStack(alignment: .leading, spacing: 28) {
+                ForEach(visibleCollections) { collection in
+                    let collectionApps = model.apps(in: collection)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(collection.title)
+                                .font(.brand(22, .extrabold))
+                                .foregroundColor(.ink)
+
+                            if !collection.subtitle.isEmpty {
+                                Text(collection.subtitle)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.inkSoft)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 14) {
+                                ForEach(collectionApps) { app in
+                                    ShelfCard(app: app) {
+                                        selectedApp = app
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                    }
+                }
+            }
+            .id("collections")
+        }
+    }
+
     // MARK: - 4. Category Shelves
 
     @ViewBuilder
@@ -529,7 +774,7 @@ struct DiscoverView: View {
             let categoryApps = model.personalOrder(model.apps(in: category))
             if !categoryApps.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    ShelfHeader(title: category) {
+                    ShelfHeader(title: L(category)) {
                         activeCategory = CategoryRef(id: category)
                     }
                     .padding(.horizontal, 20)
@@ -556,7 +801,7 @@ struct DiscoverView: View {
     private var communityShelf: some View {
         if !model.communityApps.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                ShelfHeader(title: "From the community")
+                ShelfHeader(title: L("From the community"))
                     .padding(.horizontal, 20)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -572,7 +817,7 @@ struct DiscoverView: View {
             }
         }
 
-        suggestAppCard(title: "Missing an app?")
+        suggestAppCard(title: L("Missing an app?"))
             .padding(.horizontal, 20)
     }
 
@@ -580,7 +825,7 @@ struct DiscoverView: View {
 
     private var browseCategoriesSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfHeader(title: "Browse categories")
+            ShelfHeader(title: L("Browse categories"))
                 .padding(.horizontal, 20)
 
             LazyVGrid(
@@ -610,7 +855,7 @@ struct DiscoverView: View {
 
     private var latestChangesSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShelfHeader(title: "Latest changes") {
+            ShelfHeader(title: L("Latest changes")) {
                 showChanges = true
             }
             .padding(.horizontal, 20)
@@ -628,13 +873,13 @@ struct DiscoverView: View {
 
     private var searchResultsSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: "Results", count: filteredApps.count)
+            SectionHeader(title: L("Results"), count: filteredApps.count)
                 .padding(.horizontal, 20)
 
             if filteredApps.isEmpty {
                 emptySearchPlaceholder
 
-                suggestAppCard(title: "No results. Suggest it?")
+                suggestAppCard(title: L("No results. Suggest it?"))
                     .padding(.horizontal, 20)
             } else {
                 VStack(spacing: 0) {
@@ -656,11 +901,11 @@ struct DiscoverView: View {
                 .foregroundColor(.inkFaint)
                 .padding(.bottom, 4)
 
-            Text("No apps found")
+            Text(L("No apps found"))
                 .font(.brand(18, .semibold))
                 .foregroundColor(.ink)
 
-            Text("Try searching for something else.")
+            Text(L("Try searching for something else."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
         }
@@ -687,7 +932,7 @@ struct DiscoverView: View {
                         .font(.brand(18, .extrabold))
                         .foregroundColor(.ink)
 
-                    Text("Suggest an .ipa and we will review it.")
+                    Text(L("Suggest an .ipa and we will review it."))
                         .font(.system(size: 13))
                         .foregroundColor(.inkSoft)
                 }
@@ -695,23 +940,39 @@ struct DiscoverView: View {
                 Spacer()
             }
 
-            Button {
-                Haptics.impact(.medium)
-                isSubmitPresented = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
-                    Text("Suggest an app")
-                        .font(.brand(14, .semibold))
+            HStack(spacing: 10) {
+                SwiftUI.Button {
+                    Haptics.impact(.medium)
+                    isSubmitPresented = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 13, weight: .bold))
+                        Text(L("Suggest an app"))
+                            .font(.brand(14, .semibold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .frame(height: 36)
+                    .background(Color.brand)
+                    .clipShape(Capsule())
                 }
-                .foregroundColor(.white)
-                .padding(.horizontal, 16)
-                .frame(height: 36)
-                .background(Color.brand)
-                .clipShape(Capsule())
+                .buttonStyle(.plain)
+
+                SwiftUI.Button {
+                    Haptics.selection()
+                    isWishListPresented = true
+                } label: {
+                    Text(L("Wish list"))
+                        .font(.brand(13, .semibold))
+                        .foregroundColor(.brand)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .background(Color.brand.opacity(0.14))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(18)
         .background(Color.paperRaised)
@@ -813,9 +1074,9 @@ private struct CompactAppRow: View {
                     model.toggleFavorite(app.id)
                 } label: {
                     if model.isFavorite(app.id) {
-                        Label("Remove from Favourites", systemImage: "star.slash")
+                        Label(L("Remove from Favourites"), systemImage: "star.slash")
                     } else {
-                        Label("Add to Favourites", systemImage: "star")
+                        Label(L("Add to Favourites"), systemImage: "star")
                     }
                 }
             }
@@ -891,9 +1152,9 @@ private struct ShelfCard: View {
                 model.toggleFavorite(app.id)
             } label: {
                 if model.isFavorite(app.id) {
-                    Label("Remove from Favourites", systemImage: "star.slash")
+                    Label(L("Remove from Favourites"), systemImage: "star.slash")
                 } else {
-                    Label("Add to Favourites", systemImage: "star")
+                    Label(L("Add to Favourites"), systemImage: "star")
                 }
             }
         }
@@ -926,12 +1187,12 @@ private struct CategoryTile: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(category)
+                    Text(L(category))
                         .font(.brand(17, .extrabold))
                         .foregroundColor(.ink)
                         .lineLimit(1)
 
-                    Text(count == 1 ? "1 app" : "\(count) apps")
+                    Text(count == 1 ? L("1 app") : L("%d apps", count))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(.inkSoft)
                 }
@@ -971,7 +1232,7 @@ private struct CategoryListView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text(category)
+                    Text(L(category))
                         .font(.brand(24, .extrabold))
                         .foregroundColor(.ink)
 
@@ -989,7 +1250,7 @@ private struct CategoryListView: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(L("Close"))
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -998,7 +1259,7 @@ private struct CategoryListView: View {
                 let apps = model.apps(in: category)
                 if apps.isEmpty {
                     Spacer()
-                    Text("No apps in this category.")
+                    Text(L("No apps in this category."))
                         .font(.system(size: 14))
                         .foregroundColor(.inkSoft)
                     Spacer()
@@ -1037,8 +1298,8 @@ private func groupChanges(_ changes: [ChangeItem]) -> [ChangeGroup] {
     let sorted = changes.sorted(by: { $0.date > $1.date })
     let calendar = Calendar.current
     let dayFormatter = DateFormatter()
-    dayFormatter.locale = Locale(identifier: "en_GB")
-    dayFormatter.dateFormat = "d MMM"
+    dayFormatter.locale = Locale(identifier: L("en_GB"))
+    dayFormatter.dateFormat = L("d MMM")
 
     var groups: [ChangeGroup] = []
     var currentTitle = ""
@@ -1047,9 +1308,9 @@ private func groupChanges(_ changes: [ChangeItem]) -> [ChangeGroup] {
     for item in sorted {
         let title: String
         if calendar.isDateInToday(item.date) {
-            title = "Today"
+            title = L("Today")
         } else if calendar.isDateInYesterday(item.date) {
-            title = "Yesterday"
+            title = L("Yesterday")
         } else {
             title = dayFormatter.string(from: item.date)
         }
@@ -1083,7 +1344,7 @@ private struct ChangesListView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("Latest Changes")
+                    Text(L("Latest Changes"))
                         .font(.brand(24, .extrabold))
                         .foregroundColor(.ink)
 
@@ -1101,7 +1362,7 @@ private struct ChangesListView: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(L("Close"))
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -1115,10 +1376,10 @@ private struct ChangesListView: View {
                                 Spacer()
                                     .frame(height: 32)
                                 Mark3DTile(size: 96)
-                                Text("No changes yet")
+                                Text(L("No changes yet"))
                                     .font(.brand(22, .extrabold))
                                     .foregroundColor(.ink)
-                                Text("New versions from your sources show up here.")
+                                Text(L("New versions from your sources show up here."))
                                     .font(.system(size: 14))
                                     .foregroundColor(.inkSoft)
                                     .multilineTextAlignment(.center)

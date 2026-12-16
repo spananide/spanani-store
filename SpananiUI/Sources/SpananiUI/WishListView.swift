@@ -20,7 +20,7 @@ struct WishListView: View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Missing an app? Wish for it, or vote for what others want. Popular wishes get added first.")
+                    Text(L("Missing an app? Wish for it, or vote for what others want. Popular wishes get added first."))
                         .font(.system(size: 14))
                         .foregroundColor(.inkSoft)
                         .lineSpacing(2)
@@ -28,7 +28,7 @@ struct WishListView: View {
                     wishFormCard
 
                     if visibleWishes.isEmpty {
-                        Text("No wishes yet. Be the first.")
+                        Text(L("No wishes yet. Be the first."))
                             .font(.system(size: 14))
                             .foregroundColor(.inkSoft)
                             .frame(maxWidth: .infinity, alignment: .center)
@@ -48,11 +48,11 @@ struct WishListView: View {
             .task {
                 await model.loadWishes()
             }
-            .navigationTitle("Wish list")
+            .navigationTitle(L("Wish list"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SwiftUI.Button("Done") {
+                    SwiftUI.Button(L("Done")) {
                         dismiss()
                     }
                 }
@@ -66,7 +66,7 @@ struct WishListView: View {
     private var wishFormCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                TextField("App name", text: $wishName)
+                TextField(L("App name"), text: $wishName)
                     .font(.system(size: 15))
                     .foregroundColor(.ink)
                     .autocorrectionDisabled(true)
@@ -75,7 +75,7 @@ struct WishListView: View {
                 SwiftUI.Button {
                     submitWish()
                 } label: {
-                    Text("Wish")
+                    Text(L("Wish"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 16)
@@ -188,7 +188,7 @@ struct WishListView: View {
 
             Spacer(minLength: 8)
 
-            Text("Added")
+            Text(L("Added"))
                 .font(.brand(12, .semibold))
                 .foregroundColor(.success)
                 .padding(.horizontal, 10)

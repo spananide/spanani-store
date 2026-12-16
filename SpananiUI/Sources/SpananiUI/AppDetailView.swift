@@ -62,12 +62,12 @@ struct AppDetailView: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Favourite")
+                    .accessibilityLabel(L("Favourite"))
 
                     ShareLink(
                         item: URL(string: "https://spananide.github.io/spanani-store/app/?id=\(app.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? app.id)")!,
                         subject: Text(app.name),
-                        message: Text("\(app.name) in spanani Store")
+                        message: Text(L("%@ in spanani Store", app.name))
                     ) {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 17, weight: .semibold))
@@ -77,7 +77,7 @@ struct AppDetailView: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Share")
+                    .accessibilityLabel(L("Share"))
 
                     Spacer()
 
@@ -93,7 +93,7 @@ struct AppDetailView: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(L("Close"))
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
@@ -122,7 +122,7 @@ struct AppDetailView: View {
                 CommunityBadge()
             }
 
-            Text(app.category)
+            Text(L(app.category))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.inkSoft)
 
@@ -153,7 +153,7 @@ struct AppDetailView: View {
     private var statStrip: some View {
         HStack(spacing: 0) {
             VStack(spacing: 3) {
-                Text("Version")
+                Text(L("Version"))
                     .font(.system(size: 12))
                     .foregroundColor(.inkFaint)
                 Text(app.versionString)
@@ -168,7 +168,7 @@ struct AppDetailView: View {
                 .frame(width: 1, height: 32)
 
             VStack(spacing: 3) {
-                Text("Size")
+                Text(L("Size"))
                     .font(.system(size: 12))
                     .foregroundColor(.inkFaint)
                 Text(Formatters.fileSize(app.sizeBytes))
@@ -183,7 +183,7 @@ struct AppDetailView: View {
                 .frame(width: 1, height: 32)
 
             VStack(spacing: 3) {
-                Text("Source")
+                Text(L("Source"))
                     .font(.system(size: 12))
                     .foregroundColor(.inkFaint)
                 Text(app.sourceName)
@@ -200,11 +200,11 @@ struct AppDetailView: View {
 
     private var whatsNewSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "What's new")
+            SectionHeader(title: L("What's new"))
                 .padding(.horizontal, 20)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Version \(app.versionString)")
+                Text(L("Version %@", app.versionString))
                     .font(.brand(14, .semibold))
                     .foregroundColor(.brand)
 
@@ -229,7 +229,7 @@ struct AppDetailView: View {
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Preview")
+            SectionHeader(title: L("Preview"))
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -273,7 +273,7 @@ struct AppDetailView: View {
 
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "About")
+            SectionHeader(title: L("About"))
                 .padding(.horizontal, 20)
 
             Text(app.description)
@@ -289,12 +289,12 @@ struct AppDetailView: View {
 
     private var permissionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Permissions")
+            SectionHeader(title: L("Permissions"))
                 .padding(.horizontal, 20)
 
             VStack(alignment: .leading, spacing: 10) {
                 if app.permissions.isEmpty {
-                    Text("No special permissions.")
+                    Text(L("No special permissions."))
                         .font(.system(size: 14))
                         .foregroundColor(.inkSoft)
                 } else {

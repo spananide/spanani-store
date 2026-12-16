@@ -369,14 +369,32 @@ public enum DemoData {
             )
         ]
 
+        let collections: [SpCollection] = [
+            SpCollection(
+                id: "focus-and-notes",
+                title: "Focus & Daily Tools",
+                subtitle: "Stay organized without distractions",
+                appIDs: ["de.spanani.notizzettel", "de.spanani.pomodoropur", "de.spanani.wetterfrosch", "de.spanani.fmhy"]
+            ),
+            SpCollection(
+                id: "quick-games",
+                title: "Quick Break Games",
+                subtitle: "Short puzzles for your coffee break",
+                appIDs: ["de.spanani.kippe", "de.spanani.pausenklau", "de.spanani.tagesspiele"]
+            )
+        ]
+
         let model = StoreModel(
             apps: apps,
             installed: installed,
             sources: sources,
             changes: changes,
+            collections: collections,
             account: account,
             activeLimit: 3,
             favorites: ["de.spanani.fmhy"],
+            submissions: [],
+            votedWishes: [],
             autoRefreshEnabled: true,
             remindersEnabled: true,
             actions: nil

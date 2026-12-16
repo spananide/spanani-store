@@ -124,7 +124,7 @@ final class SpananiLCBridge: StoreActions {
                             throw NSError(
                                 domain: "SpananiLCBridge",
                                 code: 400,
-                                userInfo: [NSLocalizedDescriptionKey: "Invalid URL"]
+                                userInfo: [NSLocalizedDescriptionKey: L("Invalid URL")]
                             )
                         }
                         var request = URLRequest(url: url)
@@ -135,7 +135,7 @@ final class SpananiLCBridge: StoreActions {
                             throw NSError(
                                 domain: "SpananiLCBridge",
                                 code: code,
-                                userInfo: [NSLocalizedDescriptionKey: "HTTP \(code) error"]
+                                userInfo: [NSLocalizedDescriptionKey: L("HTTP %d error", code)]
                             )
                         }
                         let parsed = try Self.parseSource(data: data)
@@ -245,7 +245,7 @@ final class SpananiLCBridge: StoreActions {
                 }
 
             case .failure:
-                let fallback = URL(string: urlString)?.host?.capitalized ?? "Source"
+                let fallback = URL(string: urlString)?.host?.capitalized ?? L("Source")
                 finalSources.append(SpSourceItem(
                     id: urlString,
                     name: fallback,
@@ -292,7 +292,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Invalid URL. Enter a complete address."]
+                userInfo: [NSLocalizedDescriptionKey: L("Invalid URL. Enter a complete address.")]
             )
         }
 
@@ -306,7 +306,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 500,
-                userInfo: [NSLocalizedDescriptionKey: "Could not reach source: \(error.localizedDescription)"]
+                userInfo: [NSLocalizedDescriptionKey: L("Could not reach source: %@", error.localizedDescription)]
             )
         }
 
@@ -315,7 +315,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: code,
-                userInfo: [NSLocalizedDescriptionKey: "Source returned HTTP \(code)."]
+                userInfo: [NSLocalizedDescriptionKey: L("Source returned HTTP %d.", code)]
             )
         }
 
@@ -335,7 +335,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 403,
-                userInfo: [NSLocalizedDescriptionKey: "The default source cannot be removed."]
+                userInfo: [NSLocalizedDescriptionKey: L("The default source cannot be removed.")]
             )
         }
 
@@ -353,7 +353,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "No download URL available for \(app.name)."]
+                userInfo: [NSLocalizedDescriptionKey: L("No download URL available for %@.", app.name)]
             )
         }
 
@@ -392,7 +392,7 @@ final class SpananiLCBridge: StoreActions {
                 throw NSError(
                     domain: "SpananiLCBridge",
                     code: 408,
-                    userInfo: [NSLocalizedDescriptionKey: "Installation timed out."]
+                    userInfo: [NSLocalizedDescriptionKey: L("Installation timed out.")]
                 )
             }
 
@@ -465,7 +465,7 @@ final class SpananiLCBridge: StoreActions {
                 throw NSError(
                     domain: "SpananiLCBridge",
                     code: 408,
-                    userInfo: [NSLocalizedDescriptionKey: "IPA installation timed out."]
+                    userInfo: [NSLocalizedDescriptionKey: L("IPA installation timed out.")]
                 )
             }
 
@@ -501,7 +501,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "App not found."]
+                userInfo: [NSLocalizedDescriptionKey: L("App not found.")]
             )
         }
         SpananiEngine.remove(lcApp, deleteData: true)
@@ -511,7 +511,7 @@ final class SpananiLCBridge: StoreActions {
         throw NSError(
             domain: "SpananiLCBridge",
             code: 1,
-            userInfo: [NSLocalizedDescriptionKey: "Not available for LiveContainer apps"]
+            userInfo: [NSLocalizedDescriptionKey: L("Not available for LiveContainer apps")]
         )
     }
 
@@ -524,8 +524,7 @@ final class SpananiLCBridge: StoreActions {
         throw NSError(
             domain: "SpananiLCBridge",
             code: 1,
-            userInfo: [NSLocalizedDescriptionKey: "Not available for LiveContainer apps"]
-        )
+            userInfo: [NSLocalizedDescriptionKey: L("Not available for LiveContainer apps")]
     }
 
     func signOut() async {}
@@ -576,7 +575,7 @@ final class SpananiLCBridge: StoreActions {
             throw NSError(
                 domain: "SpananiLCBridge",
                 code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Invalid JSON format: expected dictionary at root."]
+                userInfo: [NSLocalizedDescriptionKey: L("Invalid JSON format: expected dictionary at root.")]
             )
         }
 
@@ -698,7 +697,7 @@ final class SpananiLCBridge: StoreActions {
             }
         }
 
-        let name = (sourceName?.isEmpty == false ? sourceName! : (identifier?.isEmpty == false ? identifier! : "Source"))
+        let name = (sourceName?.isEmpty == false ? sourceName! : (identifier?.isEmpty == false ? identifier! : L("Source")))
         return ParsedSource(
             name: name,
             identifier: identifier,

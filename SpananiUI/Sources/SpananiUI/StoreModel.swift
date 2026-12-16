@@ -330,8 +330,8 @@ public final class StoreModel: ObservableObject {
             remindersEnabled = result
             UserDefaults.standard.set(result, forKey: "spanani.reminders")
             if result != on {
-                let message = "Notifications are turned off for this app. Enable them in iOS Settings."
-                SpLog.add("Notice: \(message)")
+                let message = L("Notifications are turned off for this app. Enable them in iOS Settings.")
+                SpLog.add("Notice: Notifications are turned off for this app. Enable them in iOS Settings.")
                 lastError = message
             }
         }
@@ -701,7 +701,7 @@ public final class StoreModel: ObservableObject {
                 throw NSError(
                     domain: "SpananiUI",
                     code: 400,
-                    userInfo: [NSLocalizedDescriptionKey: "Invalid URL. Enter a complete address."]
+                    userInfo: [NSLocalizedDescriptionKey: L("Invalid URL. Enter a complete address.")]
                 )
             }
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -796,7 +796,7 @@ public final class StoreModel: ObservableObject {
             }
 
             guard fileURL.pathExtension.lowercased() == "ipa" else {
-                self.submitState = .failed("The file must be an .ipa file.")
+                self.submitState = .failed(L("The file must be an .ipa file."))
                 Haptics.notify(.error)
                 return
             }
@@ -809,7 +809,7 @@ public final class StoreModel: ObservableObject {
                       let size = attrs[.size] as? Int64 {
                 fileSize = size
             } else {
-                self.submitState = .failed("Could not determine file size.")
+                self.submitState = .failed(L("Could not determine file size."))
                 Haptics.notify(.error)
                 return
             }
@@ -818,13 +818,13 @@ public final class StoreModel: ObservableObject {
             let maxSize: Int64 = 104_857_600
 
             guard fileSize >= minSize else {
-                self.submitState = .failed("The file is too small (minimum 1 KB).")
+                self.submitState = .failed(L("The file is too small (minimum 1 KB)."))
                 Haptics.notify(.error)
                 return
             }
 
             guard fileSize <= maxSize else {
-                self.submitState = .failed("The file exceeds the 100 MB limit.")
+                self.submitState = .failed(L("The file exceeds the 100 MB limit."))
                 Haptics.notify(.error)
                 return
             }
@@ -870,7 +870,7 @@ public final class StoreModel: ObservableObject {
                 )
 
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    self.submitState = .failed("Upload failed. Check your connection and try again.")
+                    self.submitState = .failed(L("Upload failed. Check your connection and try again."))
                     Haptics.notify(.error)
                     return
                 }
@@ -907,13 +907,13 @@ public final class StoreModel: ObservableObject {
                        !serverError.isEmpty {
                         errorMessage = serverError
                     } else {
-                        errorMessage = "Upload failed. Check your connection and try again."
+                        errorMessage = L("Upload failed. Check your connection and try again.")
                     }
                     self.submitState = .failed(errorMessage)
                     Haptics.notify(.error)
                 }
             } catch {
-                self.submitState = .failed("Upload failed. Check your connection and try again.")
+                self.submitState = .failed(L("Upload failed. Check your connection and try again."))
                 Haptics.notify(.error)
             }
         }
@@ -1009,14 +1009,14 @@ public final class StoreModel: ObservableObject {
             let name: String
         }
         guard let body = try? JSONEncoder().encode(AddWishBody(name: trimmed)) else {
-            return "Invalid request."
+            return L("Invalid request.")
         }
         request.httpBody = body
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                return "Could not reach server."
+                return L("Could not reach server.")
             }
             if (200...299).contains(http.statusCode) {
                 struct AddWishResponse: Decodable {
@@ -1042,13 +1042,13 @@ public final class StoreModel: ObservableObject {
                    !message.isEmpty {
                     return message
                 }
-                return "Could not add wish (HTTP \(http.statusCode))."
+                return L("Could not add wish (HTTP %d).", http.statusCode)
             }
         } catch {
             if !Self.isCancellation(error) {
                 SpLog.add("Add wish failed: \(error.localizedDescription)")
             }
-            return "Could not connect. Try again."
+            return L("Could not connect. Try again.")
         }
     }
 

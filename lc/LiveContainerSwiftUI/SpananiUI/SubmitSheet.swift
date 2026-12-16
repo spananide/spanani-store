@@ -53,36 +53,47 @@ struct SubmitSheet: View {
                 model.resetSubmit()
             }
         }
+        .task {
+            await model.refreshSubmissionStatus()
+        }
     }
 
     // MARK: - Success View
 
     private var successView: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        VStack(spacing: 0) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 20) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 64, weight: .bold))
+                        .foregroundColor(.success)
+                        .padding(.top, 36)
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64, weight: .bold))
-                .foregroundColor(.success)
+                    Text(L("Thanks! We will have a look."))
+                        .font(.brand(24, .extrabold))
+                        .foregroundColor(.ink)
+                        .multilineTextAlignment(.center)
 
-            Text("Thanks! We will have a look.")
-                .font(.brand(24, .extrabold))
-                .foregroundColor(.ink)
-                .multilineTextAlignment(.center)
+                    Text(L("Your app suggestion has been submitted. We check every file before it goes live."))
+                        .font(.system(size: 14))
+                        .foregroundColor(.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
 
-            Text("Your app suggestion has been submitted. We check every file before it goes live.")
-                .font(.system(size: 14))
-                .foregroundColor(.inkSoft)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                    if !model.submissions.isEmpty {
+                        submissionsSection
+                            .padding(.top, 8)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            }
 
-            Spacer()
-
-            Button {
+            SwiftUI.Button {
                 dismiss()
                 model.resetSubmit()
             } label: {
-                Text("Close")
+                Text(L("Close"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -91,8 +102,10 @@ struct SubmitSheet: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+            .padding(.top, 8)
         }
-        .padding(24)
     }
 
     // MARK: - Form Content
@@ -110,10 +123,108 @@ struct SubmitSheet: View {
                 }
 
                 actionButton
+
+                if !model.submissions.isEmpty {
+                    submissionsSection
+                        .padding(.top, 4)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, 40)
+        }
+    }
+
+    // MARK: - Your Suggestions
+
+    private var submissionsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("Your suggestions"))
+                .font(.brand(16, .semibold))
+                .foregroundColor(.inkSoft)
+
+            VStack(spacing: 0) {
+                ForEach(Array(model.submissions.enumerated()), id: \.element.id) { index, record in
+                    submissionRow(record)
+
+                    if index < model.submissions.count - 1 {
+                        Rectangle()
+                            .fill(Color.paperSunk)
+                            .frame(height: 1)
+                            .padding(.horizontal, 16)
+                    }
+                }
+            }
+            .background(Color.paperRaised)
+            .clipShape(RoundedRectangle(cornerRadius: SpananiRadius.tile, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: SpananiRadius.tile, style: .continuous)
+                    .stroke(Color.paperSunk, lineWidth: 1)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func submissionRow(_ record: SubmissionRecord) -> some View {
+        let matchingBundleId: String? = {
+            guard record.status == "added",
+                  let bundleId = record.bundleId,
+                  model.apps.contains(where: { $0.id == bundleId }) else {
+                return nil
+            }
+            return bundleId
+        }()
+
+        if let bundleId = matchingBundleId {
+            SwiftUI.Button {
+                Haptics.selection()
+                model.openAppID = bundleId
+                dismiss()
+            } label: {
+                submissionRowContent(record)
+            }
+            .buttonStyle(.plain)
+        } else {
+            submissionRowContent(record)
+        }
+    }
+
+    private func submissionRowContent(_ record: SubmissionRecord) -> some View {
+        let pill = submissionPillInfo(for: record.status)
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.appName)
+                    .font(.brand(15, .semibold))
+                    .foregroundColor(.ink)
+                    .lineLimit(1)
+
+                Text(record.date.formatted(date: .abbreviated, time: .omitted))
+                    .font(.system(size: 12))
+                    .foregroundColor(.inkSoft)
+            }
+
+            Spacer(minLength: 8)
+
+            Text(pill.label)
+                .font(.brand(12, .semibold))
+                .foregroundColor(pill.color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(pill.color.opacity(0.14))
+                .clipShape(Capsule())
+        }
+        .padding(16)
+        .contentShape(Rectangle())
+    }
+
+    private func submissionPillInfo(for status: String) -> (label: String, color: Color) {
+        switch status {
+        case "added":
+            return (L("Added"), .success)
+        case "declined":
+            return (L("Declined"), .danger)
+        default:
+            return (L("Pending"), .warning)
         }
     }
 
@@ -122,7 +233,7 @@ struct SubmitSheet: View {
     private var headerView: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Suggest an app")
+                Text(L("Suggest an app"))
                     .font(.brand(28, .extrabold))
                     .foregroundColor(.ink)
 
@@ -147,7 +258,7 @@ struct SubmitSheet: View {
                 .opacity(isUploading ? 0 : 1)
             }
 
-            Text("Send us an .ipa you would like to see in the store. We check every file before it goes live.")
+            Text(L("Send us an .ipa you would like to see in the store. We check every file before it goes live."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(2)
@@ -185,7 +296,7 @@ struct SubmitSheet: View {
                 Button {
                     isImporterPresented = true
                 } label: {
-                    Text("Change")
+                    Text(L("Change"))
                         .font(.brand(14, .semibold))
                         .foregroundColor(.brand)
                         .padding(.horizontal, 12)
@@ -212,11 +323,11 @@ struct SubmitSheet: View {
                         .font(.system(size: 28, weight: .semibold))
                         .foregroundColor(.brand)
 
-                    Text("Choose file")
+                    Text(L("Choose file"))
                         .font(.brand(16, .semibold))
                         .foregroundColor(.ink)
 
-                    Text("Tap to browse files")
+                    Text(L("Tap to browse files"))
                         .font(.system(size: 13))
                         .foregroundColor(.inkSoft)
                 }
@@ -238,7 +349,7 @@ struct SubmitSheet: View {
 
     private var textFieldsSection: some View {
         VStack(spacing: 12) {
-            TextField("App name (optional)", text: $appName)
+            TextField(L("App name (optional)"), text: $appName)
                 .font(.system(size: 15))
                 .foregroundColor(.ink)
                 .autocorrectionDisabled(true)
@@ -258,7 +369,7 @@ struct SubmitSheet: View {
                 }
 
             VStack(alignment: .trailing, spacing: 4) {
-                TextField("Note (optional)", text: $note, axis: .vertical)
+                TextField(L("Note (optional)"), text: $note, axis: .vertical)
                     .font(.system(size: 15))
                     .foregroundColor(.ink)
                     .lineLimit(3...6)
@@ -297,7 +408,7 @@ struct SubmitSheet: View {
                 .foregroundColor(.inkSoft)
                 .padding(.top, 2)
 
-            Text("Only send apps you are allowed to share. Cracked or paid apps are declined. Accepted apps appear as Community apps, not made or checked by spanani.de beyond a basic review.")
+            Text(L("Only send apps you are allowed to share. Cracked or paid apps are declined. Accepted apps appear as Community apps, not made or checked by spanani.de beyond a basic review."))
                 .font(.system(size: 13))
                 .foregroundColor(.inkSoft)
                 .lineSpacing(3)
@@ -340,7 +451,7 @@ struct SubmitSheet: View {
             HStack(spacing: 8) {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                Text("Uploading ... \(Int(progress * 100)) %")
+                Text(L("Uploading ... %d %%", Int(progress * 100)))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
             }
@@ -354,7 +465,7 @@ struct SubmitSheet: View {
                 localError = nil
                 model.submit(fileURL: fileURL, appName: appName, note: note)
             } label: {
-                Text("Send")
+                Text(L("Send"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -383,7 +494,7 @@ struct SubmitSheet: View {
             }
 
             guard url.pathExtension.lowercased() == "ipa" else {
-                localError = "The selected file must be an .ipa file."
+                localError = L("The selected file must be an .ipa file.")
                 Haptics.notify(.error)
                 return
             }
@@ -398,7 +509,7 @@ struct SubmitSheet: View {
             }
 
             if size > 104_857_600 {
-                localError = "The file exceeds the 100 MB limit."
+                localError = L("The file exceeds the 100 MB limit.")
                 Haptics.notify(.error)
                 return
             }

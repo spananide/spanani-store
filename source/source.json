@@ -11,6 +11,39 @@
     "de.spanani.fmhy",
     "com.robtop.geometryjump"
   ],
+  "collections": [
+    {
+      "id": "emulators",
+      "title": "Emulators",
+      "subtitle": "Play your old games",
+      "apps": [
+        "com.rileytestut.Delta",
+        "org.ppsspp.ppsspp",
+        "org.provenance-emu.provenance",
+        "com.jevon.pocket8"
+      ]
+    },
+    {
+      "id": "devtools",
+      "title": "Dev tools",
+      "subtitle": "A real terminal and editor on your iPhone",
+      "apps": [
+        "com.utmapp.UTM-SE",
+        "app.ish.iSH",
+        "thebaselab.VS-Code"
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read & browse",
+      "subtitle": "Manga, the web and free stuff",
+      "apps": [
+        "app.aidoku.Aidoku",
+        "com.minh-ton.Reynard",
+        "de.spanani.fmhy"
+      ]
+    }
+  ],
   "apps": [
     {
       "name": "FMHY",
@@ -51,7 +84,14 @@
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/spananide/fmhy-ios/main/docs/home.png",
+        "https://raw.githubusercontent.com/spananide/fmhy-ios/main/docs/search.png",
+        "https://raw.githubusercontent.com/spananide/fmhy-ios/main/docs/browser.png",
+        "https://raw.githubusercontent.com/spananide/fmhy-ios/main/docs/whatsnew.png",
+        "https://raw.githubusercontent.com/spananide/fmhy-ios/main/docs/check.png"
+      ]
     },
     {
       "name": "Feather",
@@ -321,7 +361,15 @@
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
-      }
+      },
+      "screenshots": [
+        "https://user-images.githubusercontent.com/705880/277049094-8458028c-92e0-4e73-99de-5dd865b76487.PNG",
+        "https://user-images.githubusercontent.com/705880/277049686-975b9d37-140a-481e-8668-765acdd1dedb.PNG",
+        "https://user-images.githubusercontent.com/705880/277049716-5d043eac-4cf2-46c9-8dfe-daefc40d0325.PNG",
+        "https://user-images.githubusercontent.com/705880/277049074-15aabbaf-58f3-4609-b578-60ac7539ced0.PNG",
+        "https://user-images.githubusercontent.com/705880/277049050-e0d90f06-1f38-4736-8c1b-d41ec45d201b.PNG",
+        "https://user-images.githubusercontent.com/705880/277049040-a4dcc9d0-561d-4f1e-87cb-ff03e542a6d7.png"
+      ]
     },
     {
       "name": "PPSSPP",
@@ -429,7 +477,12 @@
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
-      }
+      },
+      "screenshots": [
+        "https://aidoku.app/images/library.png",
+        "https://aidoku.app/images/source.png",
+        "https://aidoku.app/images/reader.png"
+      ]
     },
     {
       "name": "Reynard Browser",
@@ -483,7 +536,16 @@
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
-      }
+      },
+      "screenshots": [
+        "https://alt.getutm.app/screen0.png",
+        "https://alt.getutm.app/screen1.png",
+        "https://alt.getutm.app/screen2.png",
+        "https://alt.getutm.app/screen3.png",
+        "https://alt.getutm.app/screen4.png",
+        "https://alt.getutm.app/screen5.png",
+        "https://alt.getutm.app/screen6.png"
+      ]
     },
     {
       "name": "iSH",
@@ -510,7 +572,10 @@
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
-      }
+      },
+      "screenshots": [
+        "https://ish.app/assets/front-iphone-full.png"
+      ]
     },
     {
       "name": "Code App",

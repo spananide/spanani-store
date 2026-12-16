@@ -1,0 +1,292 @@
+/* German UI text for spanani Store. Key = English text. */
+
+/* Tabs & Navigation */
+"Discover" = "Entdecken";
+"My Apps" = "Meine Apps";
+"Sources" = "Quellen";
+"Settings" = "Einstellungen";
+
+/* Dates & Formatting */
+"en_GB" = "de_DE";
+"EEEE, d MMMM" = "EEEE, d. MMMM";
+"d MMM" = "d. MMM";
+"Today" = "Heute";
+"Yesterday" = "Gestern";
+"Expired" = "Abgelaufen";
+"expired" = "abgelaufen";
+"in %d days" = "in %d Tagen";
+"in 1 day %d h" = "in 1 Tag %d Std.";
+"in 1 day" = "in 1 Tag";
+"in %d h" = "in %d Std.";
+"Expires in %d days" = "Läuft in %d Tagen ab";
+"Expires in 1 day %d h" = "Läuft in 1 Tag %d Std. ab";
+"Expires in 1 day" = "Läuft in 1 Tag ab";
+"Expires in %d h" = "Läuft in %d Std. ab";
+"%dd %dh" = "%dT %dh";
+"%dd" = "%dT";
+"%dh" = "%dh";
+"7d 0h" = "7T 0h";
+
+/* Common Actions & Labels */
+"Get" = "Laden";
+"Update" = "Update";
+"Open" = "Öffnen";
+"Retry" = "Nochmal";
+"Installing" = "Installieren";
+"Install" = "Installieren";
+"Install anyway" = "Trotzdem installieren";
+"Cancel" = "Abbrechen";
+"Close" = "Schließen";
+"Done" = "Fertig";
+"OK" = "OK";
+"View" = "Anzeigen";
+"Delete" = "Löschen";
+"Remove" = "Entfernen";
+"Add" = "Hinzufügen";
+"Clear" = "Leeren";
+"Copy" = "Kopieren";
+"Change" = "Ändern";
+"Send" = "Senden";
+"See all" = "Alle";
+"Next" = "Weiter";
+"Start" = "Los geht's";
+"Skip" = "Überspringen";
+"Share" = "Teilen";
+"Favourite" = "Favorit";
+"Version" = "Version";
+"Version %@" = "Version %@";
+"Size" = "Größe";
+"Source" = "Quelle";
+"About" = "Über";
+"New" = "Neu";
+"NEW" = "NEU";
+"Unknown" = "Unbekannt";
+"None" = "Keine";
+"Active" = "Aktiv";
+"Inactive" = "Inaktiv";
+"COMMUNITY" = "COMMUNITY";
+"Community" = "Community";
+
+/* Filter Chips & Categories */
+"For you" = "Für dich";
+"Apps" = "Apps";
+"Games" = "Spiele";
+"Utilities" = "Tools";
+"Entertainment" = "Unterhaltung";
+"Other" = "Sonstiges";
+"Social" = "Soziales";
+"Productivity" = "Produktivität";
+"Music" = "Musik";
+"Media" = "Medien";
+"Photo & Video" = "Foto & Video";
+"Education" = "Bildung";
+"Developer" = "Entwickler";
+"Reference" = "Nachschlagen";
+"Lifestyle" = "Lifestyle";
+"News" = "Nachrichten";
+"Weather" = "Wetter";
+"Books" = "Bücher";
+"Sports" = "Sport";
+"Travel" = "Reisen";
+"Health & Fitness" = "Gesundheit & Fitness";
+"Shopping" = "Shopping";
+"Navigation" = "Navigation";
+"Finance" = "Finanzen";
+"Business" = "Business";
+"Food & Drink" = "Essen & Trinken";
+"Medical" = "Medizin";
+"Kids" = "Kinder";
+
+/* Discover */
+"Search apps" = "Apps suchen";
+"Clear search" = "Suche löschen";
+"Install IPA" = "IPA installieren";
+"Install %@?" = "%@ installieren?";
+"All" = "Alle";
+"Category" = "Kategorie";
+"Any" = "Alle";
+"Under 100 MB" = "Unter 100 MB";
+"Under 500 MB" = "Unter 500 MB";
+"Installing %@…" = "%@ wird installiert…";
+"Installing %@ · %d %%" = "%@ wird installiert · %d %%";
+"1 update available" = "1 Update verfügbar";
+"%d updates available" = "%d Updates verfügbar";
+"Nothing here yet" = "Hier ist noch nichts";
+"Top picks" = "Top-Auswahl";
+"Because you got %@" = "Weil du %@ geladen hast";
+"Favourites" = "Favoriten";
+"Remove from Favourites" = "Aus Favoriten entfernen";
+"Add to Favourites" = "Zu Favoriten hinzufügen";
+"New & Updated" = "Neu & aktualisiert";
+"From the community" = "Aus der Community";
+"Missing an app?" = "Fehlt dir eine App?";
+"Browse categories" = "Kategorien durchstöbern";
+"Latest changes" = "Letzte Änderungen";
+"Latest Changes" = "Letzte Änderungen";
+"Results" = "Ergebnisse";
+"No results. Suggest it?" = "Nichts gefunden. Vorschlagen?";
+"No apps found" = "Keine Apps gefunden";
+"Try searching for something else." = "Such doch mal nach etwas anderem.";
+"Suggest an .ipa and we will review it." = "Schick uns eine .ipa und wir schauen sie uns an.";
+"Suggest an app" = "App vorschlagen";
+"Wish list" = "Wunschliste";
+"1 app" = "1 App";
+"%d apps" = "%d Apps";
+"No apps in this category." = "Keine Apps in dieser Kategorie.";
+"No changes yet" = "Noch keine Änderungen";
+"New versions from your sources show up here." = "Neue Versionen aus deinen Quellen erscheinen hier.";
+
+/* App Detail */
+"%@ in spanani Store" = "%@ im spanani Store";
+"What's new" = "Neuheiten";
+"Preview" = "Vorschau";
+"Permissions" = "Berechtigungen";
+"No special permissions." = "Keine besonderen Berechtigungen.";
+
+/* My Apps */
+"Updates" = "Updates";
+"Installed" = "Installiert";
+"Nothing installed yet" = "Noch nichts installiert";
+"Get an app from Discover and it shows up here." = "Lade eine App unter Entdecken, dann erscheint sie hier.";
+"Get an app from Discover and it shows up here with a countdown." = "Lade eine App unter Entdecken, dann erscheint sie hier mit Countdown.";
+"Browse apps" = "Apps durchstöbern";
+"No apps installed" = "Keine Apps installiert";
+"Next expiry" = "Läuft bald ab";
+"%d of %d slots in use" = "%d von %d Plätzen belegt";
+"Free Apple ID: 3 active apps, 7 days each." = "Kostenlose Apple ID: 3 aktive Apps, je 7 Tage.";
+"Refreshing … %d %%" = "Wird aktualisiert … %d %%";
+"Refresh All" = "Alle aktualisieren";
+"Next renewal" = "Nächste Erneuerung";
+"Connect your iPhone and run spanani Installer on your PC." = "Verbinde dein iPhone und starte spanani Installer auf deinem PC.";
+"Actions for %@" = "Aktionen für %@";
+"Delete %@?" = "%@ löschen?";
+"The app and its data are removed from this iPhone." = "Die App und ihre Daten werden von diesem iPhone gelöscht.";
+"Refresh" = "Aktualisieren";
+"Deactivate" = "Deaktivieren";
+"Activate" = "Aktivieren";
+"spanani Store %@ is out" = "spanani Store %@ ist da";
+"Connect your iPhone and run spanani Installer on your PC to update. Your apps stay." = "Verbinde dein iPhone und starte spanani Installer auf deinem PC zum Updaten. Deine Apps bleiben.";
+
+/* Sources */
+"Remove source?" = "Quelle entfernen?";
+"No sources" = "Keine Quellen";
+"Add a source to see apps here." = "Füge eine Quelle hinzu, um hier Apps zu sehen.";
+"Add source" = "Quelle hinzufügen";
+"Enter the address of a compatible source." = "Gib die Adresse einer kompatiblen Quelle ein.";
+
+/* Settings (Store) */
+"Sign out of Apple ID?" = "Von Apple ID abmelden?";
+"Sign out" = "Abmelden";
+"Sign in" = "Anmelden";
+"Signed in" = "Angemeldet";
+"Not signed in" = "Nicht angemeldet";
+"Refreshing" = "Aktualisierung";
+"Refresh automatically" = "Automatisch aktualisieren";
+"Refreshes apps in the background before they expire. iOS decides when it runs, so open the store now and then." = "Aktualisiert Apps im Hintergrund, bevor sie ablaufen. iOS entscheidet, wann das läuft – öffne den Store also ab und zu.";
+"Expiry reminders" = "Ablauferinnerungen";
+"A notification 24 hours before an app expires." = "Eine Mitteilung 24 Stunden bevor eine App abläuft.";
+"Connection" = "Verbindung";
+"Pairing file" = "Pairing-Datei";
+"Loaded" = "Geladen";
+"Missing" = "Fehlt";
+"VPN loopback" = "VPN-Loopback";
+"Widgets" = "Widgets";
+"Ready" = "Bereit";
+"Needs app group" = "App-Gruppe nötig";
+"Anisette server" = "Anisette-Server";
+"License" = "Lizenz";
+"Open source (AGPL-3.0)" = "Open Source (AGPL-3.0)";
+"Logs" = "Logs";
+"Nothing logged yet." = "Noch nichts protokolliert.";
+
+/* Settings (LiveContainer) */
+"Remove the signing certificate?" = "Signaturzertifikat entfernen?";
+"Signing certificate" = "Signaturzertifikat";
+"Certificate" = "Zertifikat";
+"Imported" = "Importiert";
+"Not imported" = "Nicht importiert";
+"Updated" = "Aktualisiert";
+"Your signing certificate comes from spanani Installer. If it's missing or expired, connect your iPhone and run spanani Installer on your PC again." = "Dein Signaturzertifikat kommt vom spanani Installer. Wenn es fehlt oder abgelaufen ist, verbinde dein iPhone und starte spanani Installer erneut auf deinem PC.";
+"Remove certificate" = "Zertifikat entfernen";
+"Renewal" = "Erneuerung";
+"App expires" = "App läuft ab";
+"Remind me before it expires" = "Vor Ablauf erinnern";
+"Free Apple ID apps expire after 7 days. Renew by running the installer on your PC again." = "Apps mit kostenloser Apple ID laufen nach 7 Tagen ab. Erneuere sie, indem du den Installer erneut auf deinem PC startest.";
+"Advanced" = "Erweitert";
+"LiveContainer settings" = "LiveContainer-Einstellungen";
+"Containers, JIT-less diagnose, multitasking" = "Container, JIT-less-Diagnose, Multitasking";
+"Tweaks" = "Tweaks";
+
+/* Onboarding */
+"Welcome to spanani Store" = "Willkommen im spanani Store";
+"Apps that aren't in the App Store, installed straight to your iPhone. Pick an app, tap Get, done." = "Apps, die es nicht im App Store gibt, direkt auf deinem iPhone. App aussuchen, Laden tippen, fertig.";
+"Renew once a week" = "Einmal pro Woche erneuern";
+"Apps run for 7 days" = "Apps laufen 7 Tage";
+"Your free Apple ID keeps spanani Store running for 7 days. Before it ends, connect your iPhone and run spanani Installer on your PC again. Your apps and data stay." = "Mit deiner kostenlosen Apple ID läuft spanani Store 7 Tage. Bevor die Zeit abläuft, verbinde dein iPhone und starte spanani Installer erneut auf deinem PC. Deine Apps und Daten bleiben.";
+"A free Apple ID signs apps for 7 days. Refresh them in My Apps before the countdown ends and they keep working." = "Eine kostenlose Apple ID signiert Apps für 7 Tage. Aktualisiere sie in Meine Apps, bevor der Countdown abläuft, dann laufen sie weiter.";
+"Remind me before apps expire" = "Vor Ablauf der Apps erinnern";
+"Start with these" = "Starte mit diesen";
+"Three picks to try first. You can install more anytime." = "Drei Tipps zum Ausprobieren. Du kannst jederzeit mehr laden.";
+"Loading apps…" = "Apps werden geladen…";
+
+/* Root Alerts & Toast */
+"Something went wrong" = "Etwas ist schiefgelaufen";
+"Big app" = "Große App";
+"Not enough space" = "Zu wenig Speicher";
+"%@ needs about %@. You have %@ free." = "%@ braucht etwa %@. Du hast %@ frei.";
+"%@ needs about %@." = "%@ braucht etwa %@.";
+"%@ is ready" = "%@ ist bereit";
+"Installed on your iPhone" = "Auf deinem iPhone installiert";
+
+/* Submit Sheet */
+"Thanks! We will have a look." = "Danke! Wir schauen es uns an.";
+"Your app suggestion has been submitted. We check every file before it goes live." = "Dein App-Vorschlag wurde gesendet. Wir prüfen jede Datei, bevor sie online geht.";
+"Your suggestions" = "Deine Vorschläge";
+"Added" = "Hinzugefügt";
+"Declined" = "Abgelehnt";
+"Pending" = "Wartet";
+"Send us an .ipa you would like to see in the store. We check every file before it goes live." = "Schick uns eine .ipa, die du gern im Store hättest. Wir prüfen jede Datei, bevor sie online geht.";
+"Choose file" = "Datei wählen";
+"Tap to browse files" = "Tippen, um Dateien zu durchsuchen";
+"App name (optional)" = "App-Name (optional)";
+"Note (optional)" = "Notiz (optional)";
+"Only send apps you are allowed to share. Cracked or paid apps are declined. Accepted apps appear as Community apps, not made or checked by spanani.de beyond a basic review." = "Sende nur Apps, die du teilen darfst. Gecrackte oder kostenpflichtige Apps werden abgelehnt. Akzeptierte Apps erscheinen als Community-Apps und werden von spanani.de nur grundlegend geprüft.";
+"Uploading ... %d %%" = "Wird hochgeladen … %d %%";
+"The selected file must be an .ipa file." = "Die gewählte Datei muss eine .ipa-Datei sein.";
+"The file exceeds the 100 MB limit." = "Die Datei überschreitet das Limit von 100 MB.";
+
+/* Wish List */
+"Missing an app? Wish for it, or vote for what others want. Popular wishes get added first." = "Fehlt dir eine App? Wünsch sie dir oder stimme für andere Wünsche ab. Beliebte Wünsche kommen zuerst.";
+"No wishes yet. Be the first." = "Noch keine Wünsche. Mach den Anfang.";
+"App name" = "App-Name";
+"Wish" = "Wünschen";
+
+/* Model, Engine & Bridge Messages */
+"Notifications are turned off for this app. Enable them in iOS Settings." = "Mitteilungen sind für diese App deaktiviert. Aktiviere sie in den iOS-Einstellungen.";
+"Invalid URL. Enter a complete address." = "Ungültige URL. Gib eine vollständige Adresse ein.";
+"The file must be an .ipa file." = "Die Datei muss eine .ipa-Datei sein.";
+"Could not determine file size." = "Dateigröße konnte nicht ermittelt werden.";
+"The file is too small (minimum 1 KB)." = "Die Datei ist zu klein (mindestens 1 KB).";
+"Upload failed. Check your connection and try again." = "Upload fehlgeschlagen. Prüfe deine Verbindung und versuch es nochmal.";
+"Invalid request." = "Ungültige Anfrage.";
+"Could not reach server." = "Server nicht erreichbar.";
+"Could not add wish (HTTP %d)." = "Wunsch konnte nicht gespeichert werden (HTTP %d).";
+"Could not connect. Try again." = "Keine Verbindung. Versuch es nochmal.";
+"Invalid URL" = "Ungültige URL";
+"No certificate found. Connect your iPhone and run spanani Installer on your PC again." = "Kein Zertifikat gefunden. Verbinde dein iPhone und starte spanani Installer erneut auf deinem PC.";
+"Keychain read error: %@" = "Schlüsselbund-Lesefehler: %@";
+"The certificate in the keychain is not valid." = "Das Zertifikat im Schlüsselbund ist ungültig.";
+"The installer did not include a certificate. Import one in Advanced > LiveContainer settings." = "Der Installer enthielt kein Zertifikat. Importiere eins unter Erweitert > LiveContainer-Einstellungen.";
+"The certificate from the installer could not be opened. Import one in Advanced > LiveContainer settings." = "Das Zertifikat vom Installer konnte nicht geöffnet werden. Importiere eins unter Erweitert > LiveContainer-Einstellungen.";
+"spanani Store expires soon" = "spanani Store läuft bald ab";
+"Connect your iPhone to your PC and run the spanani Installer to renew it. The app stops opening on %@." = "Verbinde dein iPhone mit deinem PC und starte den spanani Installer zum Erneuern. Ab %@ öffnet sich die App nicht mehr.";
+"HTTP %d error" = "HTTP-Fehler %d";
+"Could not reach source: %@" = "Quelle nicht erreichbar: %@";
+"Source returned HTTP %d." = "Quelle meldet HTTP %d.";
+"The default source cannot be removed." = "Die Standardquelle kann nicht entfernt werden.";
+"No download URL available for %@." = "Keine Download-URL für %@ verfügbar.";
+"Installation timed out." = "Zeitüberschreitung bei der Installation.";
+"IPA installation timed out." = "Zeitüberschreitung bei der IPA-Installation.";
+"App not found." = "App nicht gefunden.";
+"Not available for LiveContainer apps" = "Für LiveContainer-Apps nicht verfügbar";
+"Invalid JSON format: expected dictionary at root." = "Ungültiges JSON-Format: Wörterbuch auf oberster Ebene erwartet.";

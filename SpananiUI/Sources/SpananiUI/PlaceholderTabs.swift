@@ -30,22 +30,22 @@ struct SourcesView: View {
                 .presentationDetents([.medium])
         }
         .confirmationDialog(
-            "Remove source?",
+            L("Remove source?"),
             isPresented: $isConfirmRemovePresented,
             titleVisibility: .visible
         ) {
-            Button("Remove", role: .destructive) {
+            Button(L("Remove"), role: .destructive) {
                 if let source = sourceToRemove {
                     model.removeSource(source)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         }
     }
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Sources")
+            Text(L("Sources"))
                 .font(.brand(34, .extrabold))
                 .foregroundColor(.ink)
         }
@@ -59,11 +59,11 @@ struct SourcesView: View {
 
             Mark3DTile(size: 96)
 
-            Text("No sources")
+            Text(L("No sources"))
                 .font(.brand(22, .extrabold))
                 .foregroundColor(.ink)
 
-            Text("Add a source to see apps here.")
+            Text(L("Add a source to see apps here."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
                 .multilineTextAlignment(.center)
@@ -73,7 +73,7 @@ struct SourcesView: View {
                 Haptics.impact(.medium)
                 isAddSheetPresented = true
             } label: {
-                Text("Add source")
+                Text(L("Add source"))
                     .font(.brand(15, .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 24)
@@ -125,7 +125,7 @@ struct SourcesView: View {
 
             Spacer()
 
-            Text(source.appCount == 1 ? "1 app" : "\(source.appCount) apps")
+            Text(source.appCount == 1 ? L("1 app") : L("%d apps", source.appCount))
                 .font(.brand(12, .semibold))
                 .foregroundColor(.inkSoft)
                 .padding(.horizontal, 10)
@@ -138,7 +138,7 @@ struct SourcesView: View {
                     sourceToRemove = source
                     isConfirmRemovePresented = true
                 } label: {
-                    Label("Remove", systemImage: "trash")
+                    Label(L("Remove"), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
@@ -150,7 +150,7 @@ struct SourcesView: View {
             .menuStyle(.button)
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
-            .accessibilityLabel("Actions for \(source.name)")
+            .accessibilityLabel(L("Actions for %@", source.name))
         }
         .padding(16)
         .background(Color.paperRaised)
@@ -169,7 +169,7 @@ struct SourcesView: View {
             HStack(spacing: 8) {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .bold))
-                Text("Add source")
+                Text(L("Add source"))
                     .font(.brand(16, .semibold))
             }
             .foregroundColor(.white)
@@ -196,7 +196,7 @@ struct AddSourceSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Enter the address of a compatible source.")
+                Text(L("Enter the address of a compatible source."))
                     .font(.system(size: 14))
                     .foregroundColor(.inkSoft)
 
@@ -240,7 +240,7 @@ struct AddSourceSheet: View {
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 .padding(.trailing, 6)
                         }
-                        Text("Add")
+                        Text(L("Add"))
                             .font(.brand(16, .semibold))
                             .foregroundColor(.white)
                         Spacer()
@@ -255,11 +255,11 @@ struct AddSourceSheet: View {
             }
             .padding(20)
             .background(Color.paper)
-            .navigationTitle("Add source")
+            .navigationTitle(L("Add source"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(L("Cancel")) {
                         dismiss()
                     }
                     .foregroundColor(.brand)

@@ -72,7 +72,7 @@ struct MyAppsView: View {
     private var headerSection: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("My Apps")
+                Text(L("My Apps"))
                     .font(.brand(34, .extrabold))
                     .foregroundColor(.ink)
             }
@@ -86,7 +86,7 @@ struct MyAppsView: View {
 
     private var favoritesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Favourites", count: model.favoriteApps.count)
+            SectionHeader(title: L("Favourites"), count: model.favoriteApps.count)
                 .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -119,7 +119,7 @@ struct MyAppsView: View {
                             Button {
                                 model.toggleFavorite(app.id)
                             } label: {
-                                Label("Remove from Favourites", systemImage: "star.slash")
+                                Label(L("Remove from Favourites"), systemImage: "star.slash")
                             }
                         }
                     }
@@ -133,7 +133,7 @@ struct MyAppsView: View {
 
     private var updatesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Updates", count: appsWithUpdates.count)
+            SectionHeader(title: L("Updates"), count: appsWithUpdates.count)
                 .padding(.horizontal, 20)
 
             VStack(spacing: 0) {
@@ -151,7 +151,7 @@ struct MyAppsView: View {
         let fresh = model.installed.filter { model.newInstalls.contains($0.id) }
         let rest = model.installed.filter { !model.newInstalls.contains($0.id) }
         return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Installed", count: model.installed.count)
+            SectionHeader(title: L("Installed"), count: model.installed.count)
                 .padding(.horizontal, 20)
 
             VStack(spacing: 0) {
@@ -172,13 +172,13 @@ struct MyAppsView: View {
 
             Mark3DTile(size: 120)
 
-            Text("Nothing installed yet")
+            Text(L("Nothing installed yet"))
                 .font(.brand(24, .extrabold))
                 .foregroundColor(.ink)
 
             Text(model.isLiveContainer
-                 ? "Get an app from Discover and it shows up here."
-                 : "Get an app from Discover and it shows up here with a countdown.")
+                 ? L("Get an app from Discover and it shows up here.")
+                 : L("Get an app from Discover and it shows up here with a countdown."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
                 .multilineTextAlignment(.center)
@@ -188,7 +188,7 @@ struct MyAppsView: View {
                 Haptics.impact(.medium)
                 onNavigateToTab?(0)
             } label: {
-                Text("Browse apps")
+                Text(L("Browse apps"))
                     .font(.brand(15, .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 24)
@@ -217,7 +217,7 @@ private struct CountdownHeroView: View {
         if let soonest = soonest {
             return Formatters.countdownText(expiresAt: soonest.expiresAt)
         }
-        return "None"
+        return L("None")
     }
 
     private var urgencyColor: Color {
@@ -228,14 +228,14 @@ private struct CountdownHeroView: View {
     }
 
     private var soonestAppName: String {
-        soonest?.name ?? "No apps installed"
+        soonest?.name ?? L("No apps installed")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Next expiry")
+                    Text(L("Next expiry"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(.inkSoft)
 
@@ -265,14 +265,14 @@ private struct CountdownHeroView: View {
                     }
                 }
 
-                Text("\(model.activeCount) of \(model.activeLimit) slots in use")
+                Text(L("%d of %d slots in use", model.activeCount, model.activeLimit))
                     .font(.brand(13, .semibold))
                     .foregroundColor(.inkSoft)
             }
 
             refreshButtonArea
 
-            Text("Free Apple ID: 3 active apps, 7 days each.")
+            Text(L("Free Apple ID: 3 active apps, 7 days each."))
                 .font(.system(size: 12))
                 .foregroundColor(.inkFaint)
         }
@@ -294,7 +294,7 @@ private struct CountdownHeroView: View {
                     .progressViewStyle(CircularProgressViewStyle(tint: .brand))
                     .scaleEffect(0.8)
 
-                Text("Refreshing … \(Int(progress * 100)) %")
+                Text(L("Refreshing … %d %%", Int(progress * 100)))
                     .font(.brand(15, .semibold))
                     .foregroundColor(.brand)
             }
@@ -306,7 +306,7 @@ private struct CountdownHeroView: View {
             Button {
                 model.refreshAll()
             } label: {
-                Text("Refresh All")
+                Text(L("Refresh All"))
                     .font(.brand(16, .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
@@ -328,7 +328,7 @@ private struct RenewalCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Next renewal")
+                    Text(L("Next renewal"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(.inkSoft)
 
@@ -344,7 +344,7 @@ private struct RenewalCard: View {
                 Mark3DTile(size: 56)
             }
 
-            Text("Connect your iPhone and run spanani Installer on your PC.")
+            Text(L("Connect your iPhone and run spanani Installer on your PC."))
                 .font(.system(size: 14))
                 .foregroundColor(.inkSoft)
         }
@@ -403,7 +403,7 @@ private struct UpdateAppRowView: View {
                         .font(.brand(16, .semibold))
                         .foregroundColor(.ink)
 
-                    Text("\(item.versionString) → \(item.latestVersion ?? "New")")
+                    Text("\(item.versionString) → \(item.latestVersion ?? L("New"))")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(.accent)
                 }
@@ -472,7 +472,7 @@ private struct InstalledAppRowView: View {
                             .foregroundColor(.ink)
 
                         if !model.isLiveContainer && !item.isActive {
-                            Text("Inactive")
+                            Text(L("Inactive"))
                                 .font(.brand(10, .semibold))
                                 .foregroundColor(.inkFaint)
                                 .padding(.horizontal, 6)
@@ -482,7 +482,7 @@ private struct InstalledAppRowView: View {
                         }
 
                         if model.newInstalls.contains(item.id) {
-                            Text("NEW")
+                            Text(L("NEW"))
                                 .font(.brand(10, .semibold))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 6)
@@ -508,7 +508,7 @@ private struct InstalledAppRowView: View {
                         }
                     }
 
-                    Text("Version \(item.versionString)")
+                    Text(L("Version %@", item.versionString))
                         .font(model.isLiveContainer ? .system(size: 13, weight: .medium) : .system(size: 12))
                         .foregroundColor(.inkFaint)
                 }
@@ -519,7 +519,7 @@ private struct InstalledAppRowView: View {
                     SwiftUI.Button {
                         model.open(item)
                     } label: {
-                        Text("Open")
+                        Text(L("Open"))
                             .font(.brand(14, .semibold))
                             .foregroundColor(.brand)
                             .padding(.horizontal, 16)
@@ -546,7 +546,7 @@ private struct InstalledAppRowView: View {
                 .menuStyle(.button)
                 .buttonStyle(.plain)
                 .menuIndicator(.hidden)
-                .accessibilityLabel("Actions for \(item.name)")
+                .accessibilityLabel(L("Actions for %@", item.name))
             }
             .padding(.vertical, 12)
             .contextMenu {
@@ -559,16 +559,16 @@ private struct InstalledAppRowView: View {
                 .padding(.leading, 70)
         }
         .confirmationDialog(
-            "Delete \(item.name)?",
+            L("Delete %@?", item.name),
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete", role: .destructive) {
+            Button(L("Delete"), role: .destructive) {
                 model.delete(item)
             }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text("The app and its data are removed from this iPhone.")
+            Text(L("The app and its data are removed from this iPhone."))
         }
     }
 
@@ -578,14 +578,14 @@ private struct InstalledAppRowView: View {
             SwiftUI.Button {
                 model.refresh(item)
             } label: {
-                Label("Refresh", systemImage: "arrow.clockwise")
+                Label(L("Refresh"), systemImage: "arrow.clockwise")
             }
         }
 
         SwiftUI.Button {
             model.open(item)
         } label: {
-            Label("Open", systemImage: "arrow.up.forward.app")
+            Label(L("Open"), systemImage: "arrow.up.forward.app")
         }
 
         if !model.isLiveContainer {
@@ -593,7 +593,7 @@ private struct InstalledAppRowView: View {
                 model.deactivate(item)
             } label: {
                 Label(
-                    item.isActive ? "Deactivate" : "Activate",
+                    item.isActive ? L("Deactivate") : L("Activate"),
                     systemImage: item.isActive ? "pause.circle" : "play.circle"
                 )
             }
@@ -603,7 +603,7 @@ private struct InstalledAppRowView: View {
             SwiftUI.Button(role: .destructive) {
                 confirmDelete = true
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
         }
     }
@@ -619,11 +619,11 @@ private struct StoreUpdateBanner: View {
             Mark3DTile(size: 44)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("spanani Store \(version) is out")
+                Text(L("spanani Store %@ is out", version))
                     .font(.brand(18, .extrabold))
                     .foregroundColor(.ink)
 
-                Text("Connect your iPhone and run spanani Installer on your PC to update. Your apps stay.")
+                Text(L("Connect your iPhone and run spanani Installer on your PC to update. Your apps stay."))
                     .font(.system(size: 14))
                     .foregroundColor(.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
